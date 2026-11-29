@@ -2,6 +2,7 @@ export const HEATMAP_COLUMNS = 12;
 export const HEATMAP_ROWS = 20;
 export const MAX_EVENTS = 260;
 export const MAX_SECONDS = 6 * 60 * 60;
+export const REPLAY_FRAME_NAME = 'portfolio-behavior-preview';
 
 export type Viewport = 'narrow' | 'wide';
 

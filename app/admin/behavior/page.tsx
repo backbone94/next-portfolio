@@ -90,7 +90,7 @@ export default async function BehaviorPage({ searchParams }: { searchParams: Pro
 
           {session && (
             <div id="session" className="scroll-mt-8">
-              <Block title="세션 이동 경로" note="페이지를 선택하면 좌표로 기록한 행동을 시간순으로 재생할 수 있습니다.">
+              <Block title="세션 이동 경로" note="페이지를 선택하면 현재 사이트 화면 위에서 클릭과 스크롤을 재생할 수 있습니다. 방문 당시 화면에 따라 실제 위치와 차이가 날 수 있습니다.">
                 {detail ? <SessionDetail detail={detail} query={{ ...filters, session }} /> : <Empty />}
               </Block>
             </div>
@@ -172,6 +172,7 @@ function Heatmaps({ dashboard, path, viewport }: { dashboard: Dashboard; path: s
 }
 
 function SessionDetail({ detail, query }: { detail: Session; query: Query }) {
+  const { id, path, viewport, depth } = detail.selected;
   return (
     <div className="grid gap-5 md:grid-cols-[minmax(13rem,1fr)_2fr]">
       <ol className="grid content-start gap-2 text-sm">
@@ -185,9 +186,9 @@ function SessionDetail({ detail, query }: { detail: Session; query: Query }) {
           </li>
         ))}
       </ol>
-      <div>
-        <p className="mb-3 text-sm text-muted">{VIEWPORT[detail.selected.viewport]}, 스크롤 최대 {detail.selected.depth}%</p>
-        <Replay key={detail.selected.id} events={detail.events} />
+      <div className="min-w-0">
+        <p className="mb-3 text-sm text-muted">{VIEWPORT[viewport]}, 스크롤 최대 {depth}%</p>
+        <Replay key={id} events={detail.events} path={isRecordedPage(path) ? path : null} title={pageName(path)} viewport={viewport} />
       </div>
     </div>
   );
