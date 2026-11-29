@@ -59,13 +59,20 @@ const REPEATED_SCAN = `(
   and lang = 'en-US' and browser ~ '^Chrome 146[^[:alnum:]]+Windows$'
 )`;
 
+/** 운영 DB 전수 검토에서 시간과 접속 패턴을 대조해 제외한 기존 기록. */
+const AUDITED_SCAN_IDS = [
+  65, 144, 161, 221, 249, 274, 376, // 10월 20~30일 반복 첫 화면 접속
+  408, 409, 411, 413, 415, 417, 419, // 10월 31일 여러 국가에서 이어진 프로젝트 순회
+  720, 723, 727, // 11월 10일 클라우드 요청과 함께 들어온 집중 접속
+].join(', ');
+
 /**
  * 브라우저 자동화나 데이터센터 접속 신호, 확인된 스팸 유입이 있으면 의심 접속으로 본다.
  */
 const SUSPECT = `browser is not null and (webdriver is true or (js is not true and created_at <= now() - interval '1 minute')
   or lang is null or fetch_meta is false or browser like '기타%' or coalesce(network, '') ~* '${HOSTING}'
   or coalesce(asn in (${HOSTING_ASNS}), false) or coalesce(referrer, '') ~* '${REFERRER_SPAM}'
-  or ${REPEATED_SCAN})`;
+  or ${REPEATED_SCAN} or id in (${AUDITED_SCAN_IDS}))`;
 /**
  * 화면 실행이 확인됐고 봇이나 스팸으로 분류할 신호가 없는 방문을 표시한다.
  * 방금 들어와 실행 신호를 기다리는 방문은 신호가 올 때까지 빠진다. 판별 정보(browser)가 없는 예전 방문도 빠진다
