@@ -2,6 +2,7 @@ import 'server-only';
 
 import { neon } from '@neondatabase/serverless';
 import { HEATMAP_COLUMNS, HEATMAP_ROWS, isBehaviorId, type BehaviorEvent, type Viewport } from '@/app/lib/behavior';
+import { PAGE_SIZE, RECENT } from '../stats';
 
 const ENV = 'production';
 const DAYS = 30;
@@ -10,8 +11,22 @@ const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
 type ScrollCount = { depth: number; count: number };
 type HeatCell = { x: number; y: number; count: number };
 type Transition = { fromPath: string; toPath: string; count: number };
-type Session = { id: string; at: string; count: number; firstPath: string };
+export type VisitSession = { id: string; at: string; count: number; firstPath: string };
 type Step = { id: string; path: string; at: string; viewport: Viewport; depth: number };
+
+export function isMissingBehaviorTable(error: unknown) {
+  return error != null && typeof error === 'object' && 'code' in error && error.code === '42P01';
+}
+
+function querySessions(query: NonNullable<typeof sql>, limit: number, offset = 0) {
+  return query`
+    select session_id::text as id,
+      to_char(min(created_at) at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI:SS') as at, count(*)::int as count,
+      (array_agg(path order by step, created_at, view_id))[1] as "firstPath"
+    from visit_behavior where env = ${ENV}
+    group by session_id order by max(created_at) desc, session_id limit ${limit} offset ${offset}
+  `;
+}
 
 export async function loadBehavior(path: string, viewport: Viewport) {
   if (!sql) return null;
@@ -42,16 +57,21 @@ export async function loadBehavior(path: string, viewport: Viewport) {
       where created_at >= now() - ${DAYS} * interval '1 day' and previous <> path
       group by previous, path order by count desc, previous, path limit 15
     `,
-    sql`
-      select session_id::text as id,
-        to_char(min(created_at) at time zone 'Asia/Seoul', 'MM-DD HH24:MI:SS') as at, count(*)::int as count,
-        (array_agg(path order by step, created_at, view_id))[1] as "firstPath"
-      from visit_behavior where env = ${ENV} and created_at >= now() - ${DAYS} * interval '1 day'
-      group by session_id order by max(created_at) desc, session_id limit 20
-    `,
+    querySessions(sql, RECENT),
   ]);
 
-  return { scroll: scroll as ScrollCount[], clicks: clicks as HeatCell[], transitions: transitions as Transition[], sessions: sessions as Session[] };
+  return { scroll: scroll as ScrollCount[], clicks: clicks as HeatCell[], transitions: transitions as Transition[], sessions: sessions as VisitSession[] };
+}
+
+export async function loadBehaviorSessions(page: number) {
+  if (!sql) return null;
+
+  const [sessions, totals] = await sql.transaction([
+    querySessions(sql, PAGE_SIZE, (page - 1) * PAGE_SIZE),
+    sql`select count(distinct session_id)::int as total from visit_behavior where env = ${ENV}`,
+  ], { isolationLevel: 'RepeatableRead', readOnly: true });
+
+  return { sessions: sessions as VisitSession[], total: (totals[0]?.total ?? 0) as number };
 }
 
 export async function loadBehaviorSession(session: string, view: string | undefined) {
@@ -60,7 +80,6 @@ export async function loadBehaviorSession(session: string, view: string | undefi
     select view_id::text as id, path, to_char(created_at at time zone 'Asia/Seoul', 'HH24:MI:SS') as at,
       viewport, scroll_depth as depth
     from visit_behavior where env = ${ENV} and session_id = ${session}
-      and created_at >= now() - ${DAYS} * interval '1 day'
     order by step, created_at, view_id
   ` as Step[];
   const selected = steps.find((step) => step.id === view) ?? steps[0];
