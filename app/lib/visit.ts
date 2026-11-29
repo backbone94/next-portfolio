@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import type { NextFetchEvent, NextRequest } from 'next/server';
 import { clientIp, isOwnerNetwork } from './owner-network';
-import { estimateSeoulDistrict } from './seoul-ip-location';
+import { normalizeVisitCity } from './seoul-ip-location';
 
 /**
  * 방문 기록. 첫 화면과 프로젝트 상세를 열 때마다 Neon Postgres의 visit_log 표에 한 줄씩 남긴다(표는 db/visit_log.sql).
@@ -170,12 +170,10 @@ function insertVisit(
   // IP는 찾는 데만 쓰고 저장하지 않는다. 주소가 없거나 이상하면 null이라 아무것도 찾지 않는다
   const ip = lookupIp(clientIp(request));
   const country = header(request, 'x-vercel-ip-country');
-  const city = header(request, 'x-vercel-ip-city');
-  const district = estimateSeoulDistrict({
+  const city = normalizeVisitCity({
     country,
-    city,
+    city: header(request, 'x-vercel-ip-city'),
     region: header(request, 'x-vercel-ip-country-region'),
-    postalCode: header(request, 'x-vercel-ip-postal-code'),
   });
   return sql!`
     with net as (
@@ -183,9 +181,9 @@ function insertVisit(
         select asn, name, range_end from ip_asn where range_start <= ${ip}::inet order by range_start desc limit 1
       ) nearest where range_end >= ${ip}::inet
     )
-    insert into visit_log (env, path, referrer, country, city, ip_district, device, visitor, browser, lang, fetch_meta, js, webdriver, asn, network, is_bot)
+    insert into visit_log (env, path, referrer, country, city, device, visitor, browser, lang, fetch_meta, js, webdriver, asn, network, is_bot)
     values (${process.env.VERCEL_ENV ?? 'development'}, ${path}, ${referrer},
-      ${country}, ${city}, ${district}, ${device(ua)}, ${visitor},
+      ${country}, ${city}, ${device(ua)}, ${visitor},
       ${browserLabel(ua)}, ${firstLanguage(request)}, ${request.headers.has('sec-fetch-mode')},
       ${ran ? true : null}, ${ran ? ran.webdriver : null}, (select asn from net), (select name from net), ${bot})
   `;

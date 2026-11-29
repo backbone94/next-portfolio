@@ -20,8 +20,9 @@ const kst = (column: string) => `(${column} at time zone 'Asia/Seoul')`;
 const visitorFilter = (visitor: string) => (visitor.length === 6 ? 'left(visitor, 6) = $2' : 'visitor = $2');
 
 /** Visit 한 건을 읽는 칼럼 */
-const VISIT_COLUMNS = `to_char(${kst('created_at')}, 'YYYY-MM-DD HH24:MI:SS') as at, path, referrer, country, city, device,
-  visitor, browser, lang, fetch_meta as "fetchMeta", js, webdriver, duration, asn, network, ip_district as "ipDistrict",
+const VISIT_COLUMNS = `to_char(${kst('created_at')}, 'YYYY-MM-DD HH24:MI:SS') as at, path, referrer, country,
+  case when country = 'KR' and ip_district is not null then 'Seoul' else city end as city, device,
+  visitor, browser, lang, fetch_meta as "fetchMeta", js, webdriver, duration, asn, network,
   case when left(visitor, 2) = 'b_' then
     case
       when lag(created_at) over browser_visits is null then 'first'
@@ -57,7 +58,6 @@ export type Visit = {
   referrer: string | null;
   country: string | null;
   city: string | null;
-  ipDistrict: string | null;
   device: string | null;
   visitor: string;
   visitKind: 'first' | 'return' | null;
