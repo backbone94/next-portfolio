@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { loadRecentBehaviorSessions, type VisitSession } from './behavior/data';
+import SessionTable from './behavior/SessionTable';
 import { RECENT, loadStats, type Stats } from './stats';
 import { Block, Empty, QuestionTable, Table, VisitTable, adminHref, number, pageName } from './ui';
 
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ network?: string }> }) {
   if (!process.env.ADMIN_PASSWORD) notFound();
 
-  const [stats, { network }] = await Promise.all([loadStats(), searchParams]);
+  const [stats, sessions, { network }] = await Promise.all([loadStats(), loadRecentBehaviorSessions(), searchParams]);
 
   return (
     <div className="mx-auto max-w-shell px-5 pb-24 pt-14 md:px-8">
@@ -36,7 +38,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </Link>
 
       <VisitExclusions state={network} />
-      {stats ? <Dashboard stats={stats} /> : <p className="mt-12 text-muted">DATABASE_URL이 없어 기록을 읽을 수 없습니다.</p>}
+      {stats ? <Dashboard stats={stats} sessions={sessions} /> : <p className="mt-12 text-muted">DATABASE_URL이 없어 기록을 읽을 수 없습니다.</p>}
     </div>
   );
 }
@@ -67,7 +69,7 @@ function VisitExclusions({ state }: { state?: string }) {
   );
 }
 
-function Dashboard({ stats }: { stats: Stats }) {
+function Dashboard({ stats, sessions }: { stats: Stats; sessions: VisitSession[] | null }) {
   return (
     <>
       <Block
@@ -80,6 +82,20 @@ function Dashboard({ stats }: { stats: Stats }) {
         }
       >
         <VisitTable visits={stats.recent} />
+      </Block>
+
+      <Block
+        title="최근 방문 세션"
+        note={`한국 시간 기준, 최근 ${RECENT}건. 세션을 열면 페이지 이동과 행동 기록을 재생할 수 있습니다.`}
+        action={
+          <Link href={adminHref('/admin/behavior/sessions')} className="text-sm font-medium text-accent underline-offset-4 hover:underline" prefetch={false}>
+            전체 보기 →
+          </Link>
+        }
+      >
+        {sessions ? (
+          <SessionTable sessions={sessions} />
+        ) : <p className="text-sm text-muted">행동 기록용 데이터베이스 테이블을 준비하면 기록을 볼 수 있습니다.</p>}
       </Block>
 
       <Block

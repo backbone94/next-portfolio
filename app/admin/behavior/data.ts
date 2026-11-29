@@ -30,7 +30,7 @@ function querySessions(query: NonNullable<typeof sql>, limit: number, offset = 0
 
 export async function loadBehavior(path: string, viewport: Viewport) {
   if (!sql) return null;
-  const [scroll, clicks, transitions, sessions] = await Promise.all([
+  const [scroll, clicks, transitions] = await Promise.all([
     sql`
       with views as (
         select scroll_depth from visit_behavior where env = ${ENV} and path = ${path} and viewport = ${viewport}
@@ -57,10 +57,20 @@ export async function loadBehavior(path: string, viewport: Viewport) {
       where created_at >= now() - ${DAYS} * interval '1 day' and previous <> path
       group by previous, path order by count desc, previous, path limit 15
     `,
-    querySessions(sql, RECENT),
   ]);
 
-  return { scroll: scroll as ScrollCount[], clicks: clicks as HeatCell[], transitions: transitions as Transition[], sessions: sessions as VisitSession[] };
+  return { scroll: scroll as ScrollCount[], clicks: clicks as HeatCell[], transitions: transitions as Transition[] };
+}
+
+export async function loadRecentBehaviorSessions(): Promise<VisitSession[] | null> {
+  if (!sql) return null;
+
+  try {
+    return await querySessions(sql, RECENT) as VisitSession[];
+  } catch (error) {
+    if (isMissingBehaviorTable(error)) return null;
+    throw error;
+  }
 }
 
 export async function loadBehaviorSessions(page: number) {

@@ -21,15 +21,15 @@ export default async function BehaviorSessionsPage({ searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-shell px-5 pb-24 pt-14 md:px-8">
-      <Link href="/admin/behavior" className="text-sm font-medium text-accent underline-offset-4 hover:underline">
-        ← 방문 행동
+      <Link href={adminHref('/admin')} className="text-sm font-medium text-accent underline-offset-4 hover:underline">
+        ← 대시보드
       </Link>
       <h1 className="mt-3 text-[clamp(2rem,5vw,3rem)] font-black leading-[1.05] tracking-[-0.03em]">방문 세션 기록</h1>
       <p className="mt-4 text-muted">최근에 활동한 세션부터 표시합니다. 각 세션을 열면 페이지 이동과 행동 기록을 재생할 수 있습니다.</p>
 
       {result ? (
         <Block title={`전체 ${number(result.total)}건`} note={pageRange(page, result.total)}>
-          <SessionTable sessions={result.sessions} href={(id) => `/admin/behavior?session=${encodeURIComponent(id)}#session`} />
+          <SessionTable sessions={result.sessions} />
           <Pager page={page} total={result.total} href={(next) => adminHref('/admin/behavior/sessions', { page: next })} />
         </Block>
       ) : (
