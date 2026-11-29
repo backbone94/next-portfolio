@@ -2,7 +2,7 @@ import { neon } from '@neondatabase/serverless';
 
 /**
  * 관리자 화면이 보여 주는 숫자. visit_log(db/visit_log.sql)와 ask_log(db/ask_log.sql)를 읽기만 한다.
- * 방문은 확실히 사람인 것(HUMAN)만 읽는다. 봇이거나 봇으로 의심되는 방문은 기록에는 남지만 관리자 화면에는 나오지 않는다.
+ * 관리자 화면의 방문 목록과 집계에서 봇과 의심 접속을 제외한다.
  * 실제 사이트(production)의 기록만 읽는다. 미리보기 배포와 로컬 개발에서 남은 기록은 보지 않는다. 날짜는 한국 시간으로 자른다.
  */
 
@@ -39,17 +39,20 @@ const BY_BROWSER = 'window browser_visits as (partition by visitor order by crea
 const HOSTING =
   'amazon|google-cloud|^google$|microsoft|digitalocean|ovh|hetzner|linode|akamai|choopa|vultr|oracle|alibaba|tencent|huawei-cloud|contabo|leaseweb|m247|datacamp|scaleway|ionos|hostinger|naver cloud|nbp';
 
+/** 운영 기록에서 Matomo 공개 유입 스팸 목록과 대조한 도메인. */
+const REFERRER_SPAM = '(^|[.])scriblihelp[.]com[.]?(:[0-9]+)?$';
+
 /**
- * 봇 의심 조건. 자동화 브라우저, 화면 실행 안 됨, 언어 정보 없음, 브라우저 헤더 없음, 알 수 없는 브라우저, 데이터센터 접속 중
- * 하나라도 해당하면 봇으로 의심한다
+ * 브라우저 자동화나 데이터센터 접속 신호, 확인된 스팸 유입이 있으면 의심 접속으로 본다.
  */
 const SUSPECT = `browser is not null and (webdriver is true or (js is not true and created_at <= now() - interval '1 minute')
-  or lang is null or fetch_meta is false or browser like '기타%' or coalesce(network, '') ~* '${HOSTING}')`;
+  or lang is null or fetch_meta is false or browser like '기타%' or coalesce(network, '') ~* '${HOSTING}'
+  or coalesce(referrer, '') ~* '${REFERRER_SPAM}')`;
 /**
- * 확실히 사람인 방문. 봇 의심 이유가 하나도 없고, 화면이 브라우저에서 실제로 실행된 것(js)까지 확인된 방문만 넣는다.
+ * 화면 실행이 확인됐고 봇이나 스팸으로 분류할 신호가 없는 방문을 표시한다.
  * 방금 들어와 실행 신호를 기다리는 방문은 신호가 올 때까지 빠진다. 판별 정보(browser)가 없는 예전 방문도 빠진다
  */
-const HUMAN = `not is_bot and browser is not null and js is true and not (${SUSPECT})`;
+const VISIBLE_VISIT = `not is_bot and browser is not null and js is true and not (${SUSPECT})`;
 
 /** 방문 한 건. 시각은 한국 시간으로 초까지 보여 준다. */
 export type Visit = {
@@ -107,8 +110,7 @@ export type Stats = {
 export async function loadStats(): Promise<Stats | null> {
   if (!process.env.DATABASE_URL) return null;
   const sql = neon(process.env.DATABASE_URL);
-  // 방문은 사람의 방문만 읽는다
-  const visits = `env = $1 and ${HUMAN}`;
+  const visits = `env = $1 and ${VISIBLE_VISIT}`;
   const params = [ENV];
 
   const [totals, recent, recentQuestions, claudeAnswers, claudeDaily] = await Promise.all([
@@ -168,7 +170,7 @@ export async function loadVisits({ page, visitor }: { page: number; visitor: str
   if (!process.env.DATABASE_URL) return null;
   const sql = neon(process.env.DATABASE_URL);
   const params: unknown[] = [ENV];
-  let where = `env = $1 and ${HUMAN}`;
+  let where = `env = $1 and ${VISIBLE_VISIT}`;
   if (visitor) {
     params.push(visitor);
     where += ` and ${visitorFilter(visitor)}`;
