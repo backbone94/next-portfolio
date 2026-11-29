@@ -39,15 +39,33 @@ const BY_BROWSER = 'window browser_visits as (partition by visitor order by crea
 const HOSTING =
   'amazon|google-cloud|^google$|microsoft|digitalocean|ovh|hetzner|linode|akamai|choopa|vultr|oracle|alibaba|tencent|huawei-cloud|contabo|leaseweb|m247|datacamp|scaleway|ionos|hostinger|naver cloud|nbp';
 
+/** RIPE와 APNIC에 등록된 운영 기록의 호스팅 및 CDN망. 표시 이름은 업체 이름과 다를 수 있다. */
+const HOSTING_ASNS = [
+  42708, // GleSYS
+  55990, 136907, // Huawei Cloud
+  62240, // Clouvider
+  202425, // IP Volume
+  207990, // HostRoyale
+  212238, // Datacamp (CDNEXT)
+].join(', ');
+
 /** 운영 기록에서 Matomo 공개 유입 스팸 목록과 대조한 도메인. */
 const REFERRER_SPAM = '(^|[.])scriblihelp[.]com[.]?(:[0-9]+)?$';
+
+/** 여러 중계망에서 같은 브라우저로 첫 화면만 열고 떠나는 패턴이 반복됐다. */
+const REPEATED_SCAN = `(
+  coalesce(asn in (41564, 137409, 206092), false)
+  and path = '/' and referrer is null and duration is null
+  and lang = 'en-US' and browser ~ '^Chrome 146[^[:alnum:]]+Windows$'
+)`;
 
 /**
  * 브라우저 자동화나 데이터센터 접속 신호, 확인된 스팸 유입이 있으면 의심 접속으로 본다.
  */
 const SUSPECT = `browser is not null and (webdriver is true or (js is not true and created_at <= now() - interval '1 minute')
   or lang is null or fetch_meta is false or browser like '기타%' or coalesce(network, '') ~* '${HOSTING}'
-  or coalesce(referrer, '') ~* '${REFERRER_SPAM}')`;
+  or coalesce(asn in (${HOSTING_ASNS}), false) or coalesce(referrer, '') ~* '${REFERRER_SPAM}'
+  or ${REPEATED_SCAN})`;
 /**
  * 화면 실행이 확인됐고 봇이나 스팸으로 분류할 신호가 없는 방문을 표시한다.
  * 방금 들어와 실행 신호를 기다리는 방문은 신호가 올 때까지 빠진다. 판별 정보(browser)가 없는 예전 방문도 빠진다
