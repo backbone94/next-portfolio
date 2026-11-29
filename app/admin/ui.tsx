@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { projects } from '@/app/content/projects';
-import { isSeoulDistrict } from '@/app/lib/seoul-ip-location';
+import { normalizeVisitCity } from '@/app/lib/seoul-ip-location';
 import type { Question, Visit } from './stats';
 
 /**
@@ -111,15 +111,8 @@ export function VisitTable({ visits }: { visits: Visit[] }) {
 }
 
 function VisitLocation({ visit }: { visit: Visit }) {
-  if (isSeoulDistrict(visit.ipDistrict)) {
-    return (
-      <>
-        서울 {visit.ipDistrict}
-        <span className="block text-xs">IP 구 추정</span>
-      </>
-    );
-  }
-  const city = visit.country === 'KR' && visit.city === 'Seoul' ? '서울' : visit.city;
+  const storedCity = normalizeVisitCity(visit);
+  const city = visit.country === 'KR' && storedCity === 'Seoul' ? '서울' : storedCity;
   return (
     <>
       {city ? `${city}, ${countryName(visit.country)}` : countryName(visit.country)}
