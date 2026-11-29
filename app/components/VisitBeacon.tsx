@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { REPLAY_FRAME_NAME } from '@/app/lib/behavior';
 import { collectBehavior } from './collectBehavior';
 
 /** 방문으로 기록하는 공개 경로 */
@@ -33,6 +34,7 @@ export default function VisitBeacon() {
   const previous = useRef<string | null>(null);
 
   useEffect(() => {
+    if (window.parent !== window && window.name === REPLAY_FRAME_NAME) return;
     // 첫 페이지의 요청 기록은 proxy가 남긴다. 사이트 안에서 이동한 페이지는 이 신호로 기록한다.
     const navigated = previous.current != null && previous.current !== pathname;
     previous.current = pathname;
