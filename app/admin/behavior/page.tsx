@@ -4,9 +4,11 @@ import { notFound } from 'next/navigation';
 import { projects } from '@/app/content/projects';
 import { HEATMAP_COLUMNS, HEATMAP_ROWS, isBehaviorId, isViewport, type Viewport } from '@/app/lib/behavior';
 import { isRecordedPage } from '@/app/lib/recorded-page';
+import { RECENT } from '../stats';
 import { Block, Empty, number, pageName, Table } from '../ui';
-import { loadBehavior, loadBehaviorSession } from './data';
+import { isMissingBehaviorTable, loadBehavior, loadBehaviorSession } from './data';
 import Replay from './Replay';
+import SessionTable from './SessionTable';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: '방문 행동', robots: { index: false, follow: false } };
@@ -36,7 +38,7 @@ export default async function BehaviorPage({ searchParams }: { searchParams: Pro
   const view = isBehaviorId(query.view) ? query.view : undefined;
   const filters = { path, viewport };
   const data = await Promise.all([loadBehavior(path, viewport), session ? loadBehaviorSession(session, view) : null]).catch((error: unknown) => {
-    if (error && typeof error === 'object' && 'code' in error && error.code === '42P01') return null;
+    if (isMissingBehaviorTable(error)) return null;
     throw error;
   });
   const [dashboard, detail] = data ?? [];
@@ -45,7 +47,7 @@ export default async function BehaviorPage({ searchParams }: { searchParams: Pro
     <div className="mx-auto max-w-shell px-5 pb-24 pt-14 md:px-8">
       <Link href="/admin" className={`text-sm ${link}`}>← 대시보드</Link>
       <h1 className="mt-3 text-[clamp(2rem,5vw,3rem)] font-black leading-[1.05] tracking-[-0.03em]">방문 행동</h1>
-      <p className="mt-4 max-w-prose text-muted">최근 30일 동안 실제 사이트에서 기록한 페이지 이동, 클릭과 스크롤을 확인합니다. 시각은 한국 시간 기준입니다.</p>
+      <p className="mt-4 max-w-prose text-muted">실제 사이트의 히트맵과 이동 경로를 최근 30일 기준으로 집계합니다. 시각은 한국 시간으로 표시합니다.</p>
 
       {!dashboard ? (
         <p className="mt-10 text-sm text-muted">{data ? 'DATABASE_URL이 없어 기록을 읽을 수 없습니다.' : '행동 기록용 데이터베이스 테이블을 준비하면 집계를 볼 수 있습니다.'}</p>
@@ -70,21 +72,12 @@ export default async function BehaviorPage({ searchParams }: { searchParams: Pro
               ) : <Empty />}
             </Block>
 
-            <Block title="최근 방문 세션" note="최신 20건을 보여 줍니다. 세션을 열면 페이지를 본 순서와 각 페이지에서의 행동을 확인할 수 있습니다.">
-              {dashboard.sessions.length ? (
-                <Table head={['시작', '처음 본 페이지', '페이지', '세션']} numeric={[2]}>
-                  {dashboard.sessions.map(({ id, at, count, firstPath }) => (
-                    <tr key={id} className="border-t align-top">
-                      <td className="whitespace-nowrap py-2 pr-4 tabular-nums">{at}</td>
-                      <td className="py-2 pr-4">{pageName(firstPath)}</td>
-                      <td className="py-2 pr-4 text-right tabular-nums">{number(count)}</td>
-                      <td className="whitespace-nowrap py-2 pr-4">
-                        <Link href={`${behaviorHref({ ...filters, session: id })}#session`} className={link} aria-current={session === id ? 'true' : undefined} prefetch={false}>열기</Link>
-                      </td>
-                    </tr>
-                  ))}
-                </Table>
-              ) : <Empty />}
+            <Block
+              title="최근 방문 세션"
+              note={`최근 ${RECENT}건을 보여 줍니다. 세션을 열면 페이지 이동과 행동 기록을 재생할 수 있습니다.`}
+              action={<Link href="/admin/behavior/sessions" className={`text-sm ${link}`} prefetch={false}>전체 보기 →</Link>}
+            >
+              <SessionTable sessions={dashboard.sessions} selected={session} href={(id) => `${behaviorHref({ ...filters, session: id })}#session`} />
             </Block>
           </div>
 
