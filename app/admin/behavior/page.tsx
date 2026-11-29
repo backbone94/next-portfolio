@@ -4,11 +4,9 @@ import { notFound } from 'next/navigation';
 import { projects } from '@/app/content/projects';
 import { HEATMAP_COLUMNS, HEATMAP_ROWS, isBehaviorId, isViewport, type Viewport } from '@/app/lib/behavior';
 import { isRecordedPage } from '@/app/lib/recorded-page';
-import { RECENT } from '../stats';
-import { Block, Empty, number, pageName, Table } from '../ui';
+import { Block, Empty, adminHref, number, pageName, Table } from '../ui';
 import { isMissingBehaviorTable, loadBehavior, loadBehaviorSession } from './data';
 import Replay from './Replay';
-import SessionTable from './SessionTable';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: '방문 행동', robots: { index: false, follow: false } };
@@ -57,33 +55,27 @@ export default async function BehaviorPage({ searchParams }: { searchParams: Pro
             <Heatmaps dashboard={dashboard} path={path} viewport={viewport} />
           </Block>
 
-          <div className="grid gap-x-10 lg:grid-cols-[1fr_1.15fr]">
-            <Block title="많이 이동한 경로" note="같은 세션 안에서 다른 페이지로 이동한 횟수입니다.">
-              {dashboard.transitions.length ? (
-                <Table head={['출발', '도착', '이동']} numeric={[2]}>
-                  {dashboard.transitions.map(({ fromPath, toPath, count }) => (
-                    <tr key={`${fromPath}:${toPath}`} className="border-t align-top">
-                      <td className="py-2 pr-4">{pageName(fromPath)}</td>
-                      <td className="py-2 pr-4">{pageName(toPath)}</td>
-                      <td className="py-2 pr-4 text-right tabular-nums">{number(count)}회</td>
-                    </tr>
-                  ))}
-                </Table>
-              ) : <Empty />}
-            </Block>
-
-            <Block
-              title="최근 방문 세션"
-              note={`최근 ${RECENT}건을 보여 줍니다. 세션을 열면 페이지 이동과 행동 기록을 재생할 수 있습니다.`}
-              action={<Link href="/admin/behavior/sessions" className={`text-sm ${link}`} prefetch={false}>전체 보기 →</Link>}
-            >
-              <SessionTable sessions={dashboard.sessions} selected={session} href={(id) => `${behaviorHref({ ...filters, session: id })}#session`} />
-            </Block>
-          </div>
+          <Block title="많이 이동한 경로" note="같은 세션 안에서 다른 페이지로 이동한 횟수입니다.">
+            {dashboard.transitions.length ? (
+              <Table head={['출발', '도착', '이동']} numeric={[2]}>
+                {dashboard.transitions.map(({ fromPath, toPath, count }) => (
+                  <tr key={`${fromPath}:${toPath}`} className="border-t align-top">
+                    <td className="py-2 pr-4">{pageName(fromPath)}</td>
+                    <td className="py-2 pr-4">{pageName(toPath)}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{number(count)}회</td>
+                  </tr>
+                ))}
+              </Table>
+            ) : <Empty />}
+          </Block>
 
           {session && (
             <div id="session" className="scroll-mt-8">
-              <Block title="세션 이동 경로" note="페이지를 선택하면 현재 사이트 화면 위에서 클릭과 스크롤을 재생할 수 있습니다. 방문 당시 화면에 따라 실제 위치와 차이가 날 수 있습니다.">
+              <Block
+                title="세션 이동 경로"
+                note="페이지를 선택하면 현재 사이트 화면 위에서 클릭과 스크롤을 재생할 수 있습니다. 방문 당시 화면에 따라 실제 위치와 차이가 날 수 있습니다."
+                action={<Link href={adminHref('/admin/behavior/sessions')} className={`text-sm ${link}`} prefetch={false}>전체 세션 보기 →</Link>}
+              >
                 {detail ? <SessionDetail detail={detail} query={{ ...filters, session }} /> : <Empty />}
               </Block>
             </div>
