@@ -7,6 +7,9 @@ const config: Config = {
   content: ["./app/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Galmuri11', 'system-ui', 'sans-serif'],
+      },
       colors: {
         bg: token('bg'),
         surface: token('surface'),
@@ -22,13 +25,6 @@ const config: Config = {
       },
       borderColor: {
         DEFAULT: token('border'),
-      },
-      fontWeight: {
-        /* Wanted Sans는 400–1000 가변. 위계를 색이 아니라 무게로 만든다. */
-        book: '450',
-        medium: '550',
-        bold: '700',
-        black: '860',
       },
       maxWidth: {
         shell: '78rem',

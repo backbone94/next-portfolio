@@ -9,11 +9,11 @@ import { ASK, askHref } from './content/site';
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-shell flex-col justify-center px-5 pb-24 pt-14 md:px-8">
-      <p className="font-medium text-accent" data-numeric>
+      <p className="font-bold text-accent" data-numeric>
         404
       </p>
 
-      <h1 className="mt-3 text-[clamp(2rem,5vw,3rem)] font-black leading-[1.05] tracking-[-0.03em]">
+      <h1 className="font-bold mt-3 text-[clamp(2rem,5vw,3rem)] leading-tight tracking-[-0.03em]">
         페이지를 찾지 못했습니다
       </h1>
 
@@ -25,13 +25,13 @@ export default function NotFound() {
         {/* 옛 목록 주소(/projects)는 이 대화로 넘어간다. 넘김을 한 번 거치지 않게 바로 연다. */}
         <Link
           href={askHref(ASK.projects)}
-          className="rounded-lg bg-accent px-6 py-3 font-medium text-accent-ink transition-opacity hover:opacity-85"
+          className="pixel-panel font-bold bg-accent px-6 py-3 text-accent-ink transition-opacity hover:opacity-85"
         >
           프로젝트 보기
         </Link>
         <Link
           href="/"
-          className="rounded-lg border border-border px-6 py-3 font-medium transition-colors hover:border-accent hover:text-accent"
+          className="pixel-button font-bold px-6 py-3"
         >
           홈으로
         </Link>

@@ -17,7 +17,7 @@ export default function Footer() {
             이력서 PDF
           </a>
         </span>
-        <span>
+        <span className="pixel-brand font-bold text-text">
           © {new Date().getFullYear()} {PROFILE.name}
         </span>
       </div>

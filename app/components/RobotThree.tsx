@@ -31,7 +31,7 @@ export default function RobotThree({
 
     let renderer: WebGLRenderer;
     try {
-      renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+      renderer = new WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'low-power' });
     } catch {
       return;
     }
@@ -152,7 +152,7 @@ export default function RobotThree({
       if (!width || !height) return;
       const compact = width <= 160;
       interval = 1000 / (compact ? 30 : 40);
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, compact ? 1.25 : 1.65));
+      renderer.setPixelRatio(0.42);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();

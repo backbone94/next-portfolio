@@ -116,9 +116,9 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
     <section
       aria-labelledby={`${inputId}-title`}
       // 최대 높이는 600px와 화면 높이 중 작은 쪽이다. 칸이 화면 위에 붙어 있을 때 입력창이 늘 보인다.
-      className="flex max-h-[min(37.5rem,calc(100svh-8rem))] flex-col rounded-xl border border-border bg-surface"
+      className="pixel-panel flex max-h-[min(37.5rem,calc(100svh-8rem))] flex-col"
     >
-      <h2 id={`${inputId}-title`} className="px-5 pt-5 text-[0.9375rem] font-bold">
+      <h2 id={`${inputId}-title`} className="font-bold px-5 pt-5 text-[0.9375rem]">
         Jun에게 프로젝트 질문하기
       </h2>
 
@@ -149,7 +149,7 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
           {entries.map(({ id, question, answer, live, instant }) => (
             <li key={id}>
               <div className="flex justify-end">
-                <p className="max-w-[90%] rounded-lg bg-surface-2 px-3.5 py-2 leading-relaxed">{question}</p>
+                <p className="max-w-[90%] border border-border bg-surface-2 px-3.5 py-2 leading-relaxed">{question}</p>
               </div>
               <div className="mt-4">
                 {answer ? (
@@ -175,7 +175,7 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
 
       <form
         onSubmit={onSubmit}
-        className="m-3 mt-4 flex items-center gap-2 rounded-lg border border-border bg-bg py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-accent"
+        className="m-3 mt-4 flex items-center gap-2 border-2 border-border bg-bg py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-accent"
       >
         <label htmlFor={inputId} className="sr-only">
           {title}에 대해 질문하기
@@ -194,7 +194,7 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
           type="submit"
           disabled={pending || !value.trim()}
           aria-label="물어보기"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-accent text-accent-ink transition-opacity hover:opacity-85 disabled:bg-surface-2 disabled:text-muted disabled:opacity-100"
+          className="grid h-8 w-8 shrink-0 place-items-center bg-accent text-accent-ink transition-opacity hover:opacity-85 disabled:bg-surface-2 disabled:text-muted disabled:opacity-100"
         >
           <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" strokeLinecap="round" strokeLinejoin="round" />

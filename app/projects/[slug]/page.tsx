@@ -52,16 +52,16 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-shell px-5 pb-24 pt-8 md:px-8 md:pt-12">
-      <Link href="/#projects" className="mb-5 inline-flex text-sm font-semibold text-muted hover:text-accent">
+      <Link href="/#projects" className="pixel-button font-bold mb-6 inline-flex items-center px-3 py-2 text-sm text-muted">
         <span aria-hidden="true" className="mr-2">←</span> 프로젝트 목록
       </Link>
-      <header>
-        <h1 className="text-[clamp(2rem,5vw,3rem)] font-black leading-[1.2] tracking-[-0.03em]">{project.title}</h1>
+      <header className="pt-3 md:pt-5">
+        <h1 className="font-bold text-[clamp(1.8rem,5vw,3rem)] leading-[1.25] tracking-[-0.035em]">{project.title}</h1>
 
         {/* 예전에는 오른쪽 정보 상자에 나눠 담았다. 한 줄로 모아 제목 아래에 둔다. */}
-        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[0.9375rem] text-muted">
+        <ul className="mt-4 flex flex-wrap gap-2 text-[0.8125rem] text-muted">
           {facts.map((fact) => (
-            <li key={fact}>{fact}</li>
+            <li key={fact} className="border border-border bg-bg px-2.5 py-1">{fact}</li>
           ))}
         </ul>
 
@@ -91,7 +91,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         다른 사이트로 옮겨 온 느낌이 들지 않게 하려는 것이다.
       */}
           <section aria-labelledby="how">
-            <h2 id="how" className="text-xl font-bold tracking-[-0.01em]">
+            <h2 id="how" className="font-bold border-b-2 border-dashed border-border pb-3 text-xl">
               맡은 일과 결과
             </h2>
             <div

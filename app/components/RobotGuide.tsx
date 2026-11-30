@@ -82,16 +82,16 @@ export default function RobotGuide({ cue, inputRef }: { cue: GuideCue; inputRef:
           type="button"
           aria-label="Jun에게 인사하기"
           onClick={onPoke}
-          className="relative block aspect-[7/5] w-full cursor-pointer touch-manipulation rounded-2xl"
+          className="relative block aspect-[7/5] w-full cursor-pointer touch-manipulation"
         >
           <JunFace greetingCount={greetingCount} inputRef={inputRef} />
         </button>
       </div>
       <p
         aria-hidden="true"
-        className="relative max-w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-center text-sm font-medium leading-snug text-text"
+        className="pixel-panel font-bold relative max-w-full px-3.5 py-2 text-center text-sm leading-snug text-text"
       >
-        <span aria-hidden className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-l border-t border-border bg-surface" />
+        <span aria-hidden className="absolute left-1/2 top-0 h-2 w-3 -translate-x-1/2 -translate-y-full border-x-2 border-t-2 border-border bg-surface" />
         <span key={poke ? `poke-${poke.id}` : idle ? `talk-${turn}` : current} className="relative block animate-[guide-in_0.25s_ease-out]">
           {poke ? poke.line : idle ? TALK_LINES[turn % TALK_LINES.length] : GUIDE_LINES[current]}
           {!poke && DOTTED.has(current) && <span className="inline-block w-[1.2em] text-left">{'.'.repeat(dots)}</span>}

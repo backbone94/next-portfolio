@@ -56,7 +56,7 @@ export default function ScrollToTop() {
       }
       aria-label="맨 위로 이동"
       tabIndex={visible ? 0 : -1}
-      className={`fixed bottom-6 right-5 z-40 grid h-11 w-11 place-items-center rounded-lg border border-border bg-surface text-muted shadow-sm transition-opacity duration-300 hover:border-accent hover:text-accent md:bottom-8 md:right-8 ${
+      className={`pixel-button fixed bottom-6 right-5 z-40 grid h-11 w-11 place-items-center text-muted md:bottom-8 md:right-8 ${
         visible ? 'opacity-100' : 'pointer-events-none opacity-0'
       }`}
     >
