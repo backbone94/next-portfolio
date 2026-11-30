@@ -53,7 +53,7 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
       aria-label={label}
       title={label}
       onClick={toggleTheme}
-      className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent ${className}`}
+      className={`pixel-button grid h-10 w-10 shrink-0 place-items-center text-muted ${className}`}
     >
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
         {isDark ? (

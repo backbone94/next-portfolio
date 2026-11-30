@@ -76,7 +76,7 @@ export default function ProjectMedia({ media, priority = false }: Props) {
     >
       <div
         ref={containerRef}
-        className="swiper relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-surface-2"
+        className="pixel-panel swiper relative aspect-video w-full overflow-hidden bg-surface-2"
       >
         <div className="swiper-wrapper">
           {media.map((item, index) => (
@@ -123,7 +123,7 @@ export default function ProjectMedia({ media, priority = false }: Props) {
                   onClick={() => setPlaying((prev) => [...prev, index])}
                   className="group flex h-full w-full flex-col items-center justify-center gap-3 bg-surface-2"
                 >
-                  <span className="grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-300 group-hover:scale-105">
+                  <span className="pixel-panel grid h-14 w-14 place-items-center bg-accent text-accent-ink transition-transform duration-300 group-hover:scale-105">
                     <svg width="18" height="18" viewBox="0 0 15 15" fill="currentColor" aria-hidden>
                       <path d="M4.5 2.8v9.4l8-4.7z" />
                     </svg>

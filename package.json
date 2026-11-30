@@ -12,14 +12,15 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
     "@neondatabase/serverless": "^1.2.0",
+    "@react-pixel-ui/react": "2.2.1",
     "@vercel/functions": "^3.10.1",
+    "galmuri": "2.40.3",
     "next": "16.4.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sharp": "^0.33.5",
     "swiper": "^11.1.12",
-    "three": "0.179.1",
-    "wanted-sans": "^1.0.3"
+    "three": "0.179.1"
   },
   "devDependencies": {
     "@types/node": "^20",

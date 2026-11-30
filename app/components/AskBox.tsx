@@ -58,7 +58,7 @@ const questionOf = (href: string) => {
  * 한 줄로 못박으면 휴대폰 글자 크기 설정을 키웠을 때 화면 밖으로 나가 잘린다.
  */
 export const chip =
-  'max-w-full rounded-md bg-surface-2 px-3.5 py-1.5 text-left text-sm font-medium text-text/80 transition-colors hover:bg-accent/10 hover:text-accent disabled:opacity-50';
+  'pixel-button max-w-full bg-surface-2 px-3.5 py-1.5 text-left text-sm font-medium text-text/90 disabled:opacity-50';
 
 /**
  * inline: 질문 링크를 지금 대화에 이어 묻는다. 상세 페이지 옆 칸은 그 프로젝트만 답해서,
@@ -599,8 +599,8 @@ function Composer({
   return (
     <form
       onSubmit={onSubmit}
-      // 포커스 표시는 바깥 둥근 테두리 하나로 한다. 안쪽 입력 칸에 전역 포커스 링까지 그리면 사각형이 겹쳐 보인다.
-      className="flex items-center gap-2 rounded-xl border border-border bg-surface py-2 pl-5 pr-2 transition-colors focus-within:border-accent"
+      // 입력 칸을 쓸 때는 폼 테두리로 포커스를 보여 준다.
+      className="pixel-panel flex items-center gap-2 py-2 pl-4 pr-2 transition-colors focus-within:border-accent"
     >
       <label htmlFor={inputId} className="sr-only">
         이정준에게 질문하기
@@ -628,7 +628,7 @@ function Composer({
       <kbd
         id={`${inputId}-hint`}
         aria-label="Tab 키를 누르면 예시 질문을 입력할 수 있습니다"
-        className={`shrink-0 rounded border border-border px-1.5 py-0.5 font-sans text-[0.6875rem] text-muted ${value ? 'hidden' : 'hidden sm:peer-focus:block'}`}
+        className={`shrink-0 border border-border px-1.5 py-0.5 font-sans text-xs font-bold text-muted ${value ? 'hidden' : 'hidden sm:peer-focus:block'}`}
       >
         Tab
       </kbd>
@@ -636,7 +636,7 @@ function Composer({
         type="submit"
         disabled={pending || !value.trim()}
         aria-label="물어보기"
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink transition-opacity hover:opacity-85 disabled:bg-surface-2 disabled:text-muted disabled:opacity-100"
+        className="grid h-10 w-10 shrink-0 place-items-center bg-accent text-accent-ink transition-opacity hover:opacity-85 disabled:bg-surface-2 disabled:text-muted disabled:opacity-100"
       >
         <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
           <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -836,7 +836,10 @@ export default function AskBox({ initial, askOnLoad }: Props) {
   if (!started) {
     return (
       <section aria-label="Jun에게 묻기" className="mx-auto flex min-h-[100svh] max-w-intro flex-col px-5 pb-7 pt-4 lg:px-0">
-        <ThemeToggle className="self-end" />
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="pixel-brand font-bold hover:text-accent">leejj.dev</Link>
+          <ThemeToggle />
+        </div>
         <div className="flex flex-1 items-center justify-center py-8 sm:pb-16">
           <div className="w-full max-w-[38rem] animate-rise">
             <RobotGuide cue={guide} inputRef={inputRef} />
@@ -866,7 +869,7 @@ export default function AskBox({ initial, askOnLoad }: Props) {
     <section className="mx-auto max-w-chat px-5 xl:px-0">
       {/* 대화 중에도 누구의 사이트인지, 이력서와 연락처가 어디인지 보이게 한다 */}
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm">
-        <Link href="/" className="font-bold tracking-tight transition-colors hover:text-accent">leejj.dev</Link>
+        <Link href="/" className="pixel-brand font-bold transition-colors hover:text-accent">leejj.dev</Link>
         <div className="flex flex-wrap items-center gap-2 sm:gap-4" {...guideHover}>
           <button type="button" onClick={reset} className={textLink}>새 질문</button>
           {quickLinks}
@@ -886,13 +889,13 @@ export default function AskBox({ initial, askOnLoad }: Props) {
           // 마지막 대화는 화면 높이만큼 자리를 잡는다. 그래야 대화가 짧아도 새 질문이 화면 위쪽까지 올라온다.
           <li key={id} className={i === entries.length - 1 ? 'min-h-[calc(100svh-14rem)]' : undefined}>
             <div ref={i === entries.length - 1 ? lastQuestion : undefined} className="flex scroll-mt-6 justify-end">
-              <p className="max-w-[85%] rounded-lg bg-surface-2 px-4 py-2.5 leading-relaxed">{question}</p>
+              <p className="max-w-[85%] border-2 border-border bg-surface-2 px-4 py-2.5 leading-relaxed">{question}</p>
             </div>
             {/* 답변마다 안내 로봇의 얼굴과 이름을 붙인다. */}
             <div className="mt-5 flex gap-3">
               <RobotAvatar active={i === entries.length - 1} className="h-8 w-10 sm:h-9 sm:w-11" />
               <div className="min-w-0 flex-1">
-                <p className="mb-1.5 text-sm font-semibold leading-8 sm:leading-9">{GUIDE_NAME}</p>
+                <p className="font-bold mb-1.5 text-sm leading-8 sm:leading-9">{GUIDE_NAME}</p>
                 {answer ? <Answer question={question} answer={answer} instant={instant} live={live} onFollow={ask} disabled={pending} /> : <Thinking />}
               </div>
             </div>

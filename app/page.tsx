@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import JsonLd from './components/JsonLd';
 import JunFace from './components/JunFace';
+import PixelSurface from './components/PixelSurface';
 import robotStyles from './components/RobotGuide.module.css';
 import { getProject, projects } from './content/projects';
 import { ASK_PATH } from './content/site';
@@ -18,31 +19,38 @@ export default function PortfolioHome() {
       <JsonLd />
       <section className={styles.hero} aria-labelledby="featured-title">
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>대표 프로젝트</p>
-          <h1 id="featured-title" className={styles.heroTitle}>{leadProject.title}</h1>
+          <p className={`${styles.eyebrow} font-bold`}>대표 프로젝트</p>
+          <h1 id="featured-title" className={`${styles.heroTitle} font-bold`}>{leadProject.title}</h1>
           <div className={styles.actions}>
-            <Link href={leadHref} className={styles.primary}>프로젝트 보기 <span aria-hidden="true">↗</span></Link>          </div>
+            <Link href={leadHref} className={styles.primaryLink}>
+              <PixelSurface size={4} className={`${styles.primary} font-bold`}>
+                프로젝트 보기 <span className={styles.actionArrow} aria-hidden="true">↗</span>
+              </PixelSurface>
+            </Link>
+          </div>
         </div>
         <figure className={styles.feature}>
-          <Link href={leadHref} className={styles.featureImage} aria-label={`${leadProject.title} 상세 보기`}>
-            {heroImage && <Image src={heroImage.src} alt={heroImage.alt} fill priority sizes="(max-width: 800px) 100vw, 62vw" />}
+          <Link href={leadHref} className={styles.featureLink} aria-label={`${leadProject.title} 상세 보기`}>
+            <PixelSurface size={6} className={styles.featureImage}>
+              {heroImage && <Image src={heroImage.src} alt={heroImage.alt} fill priority sizes="(max-width: 800px) 100vw, 62vw" />}
+            </PixelSurface>
           </Link>
           <figcaption className={styles.featureCaption}>
             <span>{leadProject.summary}</span>
-            <span className={styles.duration}>{leadProject.duration}</span>
+            <span className={`${styles.duration} font-bold`}>{leadProject.duration}</span>
           </figcaption>
         </figure>
       </section>
 
       <section id="projects" className={styles.projects} aria-labelledby="projects-title">
-        <h2 id="projects-title">프로젝트 더 보기</h2>
+        <h2 id="projects-title" className={`${styles.sectionTitle} font-bold`}>프로젝트 더 보기</h2>
         <ul className={styles.projectGrid}>
           {projects.filter(project => project.slug !== leadProject.slug).map(project => {
             const thumbnail = project.media.find(({ type }) => type === 'image');
             return (
               <li key={project.slug}>
                 <Link href={`/projects/${project.slug}`} className={styles.project}>
-                  <span className={styles.thumb} aria-hidden="true">
+                  <PixelSurface size={4} className={styles.thumb} aria-hidden="true">
                     {thumbnail && (
                       <Image
                         src={thumbnail.src}
@@ -51,12 +59,12 @@ export default function PortfolioHome() {
                         sizes="(min-width: 1224px) 374px, (min-width: 960px) 33vw, (min-width: 560px) 50vw, calc(100vw - 32px)"
                       />
                     )}
-                  </span>
+                  </PixelSurface>
                   <div className={styles.projectCopy}>
                     <h3>{project.title}</h3>
                     <p>{project.summary}</p>
                   </div>
-                  <div className={styles.projectMeta}>
+                  <div className={`${styles.projectMeta} font-bold`}>
                     <span>{project.tags[0]}</span>
                     <span className={styles.projectYear}>{project.duration.slice(0, 4)}</span>
                   </div>
@@ -68,13 +76,17 @@ export default function PortfolioHome() {
       </section>
 
       <section className={styles.ask} aria-labelledby="ask-title">
-        <div>
-          <h2 id="ask-title">Jun에게 물어보기</h2>
-          <p>프로젝트에서 맡은 일이나 기술을 선택한 이유를 물어보세요.</p>
-        </div>
-        {/* 커서를 따라 고개를 돌리는 Jun의 머리. 누르면 전체 대화로 간다. */}
-        <Link href={ASK_PATH} aria-label="Jun에게 묻기" title="Jun에게 묻기" className={`${styles.askJun} ${robotStyles.artwork}`}>
-          <JunFace />
+        <Link href={ASK_PATH} aria-labelledby="ask-title" className={styles.askLink}>
+          <div>
+            <h2 id="ask-title" className="font-bold">Jun에게 물어보기</h2>
+            <p>프로젝트에서 맡은 일이나 기술을 선택한 이유를 물어보세요.</p>
+            <span className={`${styles.askAction} font-bold`} aria-hidden="true">
+              질문하기 <span className={styles.actionArrow}>↗</span>
+            </span>
+          </div>
+          <span className={`${styles.askJun} ${robotStyles.artwork}`} aria-hidden="true">
+            <JunFace />
+          </span>
         </Link>
       </section>
     </div>

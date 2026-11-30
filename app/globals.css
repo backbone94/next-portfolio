@@ -1,28 +1,22 @@
-@import 'wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Hallmark · genre: editorial · design-system: DESIGN.md · designed-as-app
- * pre-emit critique: P5 H5 E4 S5 R5 V4
- */
+@font-face {
+  font-family: Galmuri11;
+  src: url('galmuri/dist/Galmuri11.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 
-/*
-  컴포넌트 클래스는 두지 않는다. 전부 유틸리티로 처리해 선택자가 서로
-  상쇄되는 일을 없앤다. 여기에는 토큰과 접근성 바닥선만 둔다.
-
-  디자인 방향 (2026-10-18 개편): 다크 바탕, 흐린 회색 선, 둥근 카드는 개발자
-  포트폴리오에서 흔한 조합이라 첫인상이 다른 사이트와 겹쳤다. 그래서 반대쪽으로 잡는다.
-  - 라이트는 차가운 회백색, 다크는 채도를 낮춘 남색을 바탕으로 쓴다.
-    두 테마의 색은 같은 토큰으로 관리한다.
-  - 강조색은 코발트 하나다. 버튼·링크·포커스, 그리고 첫 화면 인사말 둘째 줄에 쓴다.
-  - 선은 배경과 가까운 색으로 물러나 있다. 처음에는 글자와 같은 먹색 선으로 칸을 나눴는데,
-    선이 글자만큼 눈에 띄어 화면이 표처럼 딱딱해지고 내용이 묻혔다.
-  - 상자를 겹쳐 쌓지 않는다. 태그와 질문 버튼은 테두리 대신 옅은 바탕으로 구분한다.
-  - 모서리는 조금만 둥글다. 카드·입력창 8–12px, 버튼 6–8px, 태그 4px.
-    알약 모양(rounded-full)은 진행 막대와 재생 버튼에만 쓴다.
-*/
+@font-face {
+  font-family: Galmuri11;
+  src: url('galmuri/dist/Galmuri11-Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 
 @layer base {
   :root {
@@ -31,16 +25,13 @@
     --surface: 255 255 255;
     --surface-2: 233 236 242;
     --text: 10 12 18;
-    --muted: 84 91 106; /* 바탕 위 6.5 : 1 */
+    --muted: 84 91 106;
     --border: 218 222 230;
-    --accent: 30 58 255; /* 바탕 위 6.3 : 1 */
-    --accent-ink: 255 255 255; /* 코발트 위 6.8 : 1 */
-    /*
-      코발트 색면 위의 본문과 라벨. 불투명도는 대비를 계산할 수 없는 값이라
-      최종 색을 토큰으로 못박는다. 코발트 위에서 각각 5.7 : 1, 4.6 : 1이다.
-    */
+    --accent: 30 58 255;
+    --accent-ink: 255 255 255;
     --accent-ink-body: 232 236 255;
     --accent-ink-soft: 204 213 255;
+    --pixel-shadow: var(--border);
   }
 
   :root[data-theme='dark'],
@@ -56,6 +47,7 @@
     --accent-ink: 18 24 49;
     --accent-ink-body: 32 40 72;
     --accent-ink-soft: 49 61 103;
+    --pixel-shadow: 9 12 19;
   }
 
   /*
@@ -68,9 +60,9 @@
   }
 
   body {
-    @apply bg-bg text-text antialiased;
-    font-family: 'Wanted Sans Variable', system-ui, sans-serif;
-    font-optical-sizing: auto;
+    @apply bg-bg font-sans text-text antialiased;
+    background-image: radial-gradient(ellipse 56rem 36rem at 66% 4rem, rgb(var(--accent) / .075), transparent);
+    background-repeat: no-repeat;
     /*
       한글은 기본값(word-break: normal)에서 음절 사이 어디서나 끊긴다.
       "어떻게 만들었는 / 지"처럼 어절 중간이 잘리는데, 카드 본문이나
@@ -95,6 +87,82 @@
   time,
   [data-numeric] {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .pixel-panel,
+  .pixel-button {
+    border: 2px solid rgb(var(--border));
+    background-color: rgb(var(--surface));
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--pixel-offset, 4px) var(--pixel-offset, 4px) 0 rgb(var(--pixel-shadow));
+  }
+
+  .pixel-button {
+    --pixel-offset: 3px;
+    transition: color .15s, border-color .15s, background-color .15s, transform .15s, box-shadow .15s;
+  }
+
+  .pixel-button:hover:not(:disabled) {
+    border-color: rgb(var(--accent));
+    color: rgb(var(--accent));
+  }
+
+  .pixel-button:active:not(:disabled) {
+    --pixel-offset: 1px;
+    transform: translate(2px, 2px);
+  }
+
+  .pixel-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  .pixel-brand::before {
+    content: '';
+    flex: 0 0 4px;
+    height: 4px;
+    margin-inline: 4px;
+    color: rgb(var(--accent));
+    background: currentColor;
+    box-shadow: -4px 0, 4px 0, 0 -4px, 0 4px;
+  }
+}
+
+.cursor-pixels {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body {
+    isolation: isolate;
+  }
+
+  .cursor-pixels {
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 18rem;
+    aspect-ratio: 1;
+    pointer-events: none;
+    opacity: 0;
+    color: rgb(var(--accent));
+    background: radial-gradient(circle closest-side, rgb(var(--accent) / .09), transparent);
+    mask-image: radial-gradient(circle closest-side, #000 27%, rgb(0 0 0 / .65) 56%, transparent);
+    clip-path: polygon(
+      31% 0, 69% 0, 69% 7%, 82% 7%, 82% 18%, 93% 18%, 93% 31%, 100% 31%,
+      100% 69%, 93% 69%, 93% 82%, 82% 82%, 82% 93%, 69% 93%, 69% 100%,
+      31% 100%, 31% 93%, 18% 93%, 18% 82%, 7% 82%, 7% 69%, 0 69%,
+      0 31%, 7% 31%, 7% 18%, 18% 18%, 18% 7%, 31% 7%
+    );
+    transition: opacity .26s ease-out;
+  }
+
+  .cursor-pixels[data-active] {
+    opacity: .46;
   }
 }
 

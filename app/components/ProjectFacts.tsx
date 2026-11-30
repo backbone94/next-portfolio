@@ -21,8 +21,8 @@ function parseContribution(text: string) {
   return { display, percent: Number(percent), parts: parts ? list(parts) : [] };
 }
 
-const label = 'text-[0.8125rem] font-medium text-muted';
-const filled = 'rounded bg-surface-2 px-2.5 py-1 text-[0.8125rem] leading-snug text-text/90';
+const label = 'font-bold text-[0.8125rem] text-muted';
+const filled = 'border border-border bg-surface-2 px-2.5 py-1 text-[0.8125rem] leading-snug text-text/90';
 
 export default function ProjectFacts({ project }: { project: Project }) {
   const contribution = project.contribution ? parseContribution(project.contribution) : null;
@@ -33,7 +33,7 @@ export default function ProjectFacts({ project }: { project: Project }) {
   return (
     // 넓은 화면에서는 두 줄이다. 윗줄은 기여도가 한 줄을 다 쓰고, 아랫줄에 주요 기능·기술 스택·참고가 나란히 선다.
     // 좁은 화면에서는 모두 위아래로 쌓는다.
-    <div className="rounded-xl border border-border bg-surface">
+    <div className="pixel-panel">
       {project.contribution && (
         <dl className="p-5 sm:p-6">
           <div>
@@ -43,10 +43,10 @@ export default function ProjectFacts({ project }: { project: Project }) {
                 // 막대는 한 줄 끝까지 늘여 프로젝트마다 비율 차이가 또렷하게 보이게 한다. 긴 선이 가늘어 보이지 않게 조금 두껍게 둔다.
                 <>
                   <div className="flex items-center gap-4">
-                    <span className="text-[1.75rem] font-black leading-none tracking-[-0.02em]">{contribution.display}</span>
+                    <span className="font-bold text-[1.75rem] leading-none">{contribution.display}</span>
                     {/* 숫자를 막대로도 보여 준다. 글자는 옆에 있으니 화면 낭독기에는 감춘다. */}
-                    <span aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
-                      <span className="block h-full rounded-full bg-accent" style={{ width: `${contribution.percent}%` }} />
+                    <span aria-hidden className="h-2 flex-1 overflow-hidden bg-surface-2">
+                      <span className="block h-full bg-accent" style={{ width: `${contribution.percent}%`, maskImage: 'repeating-linear-gradient(90deg, black 0 8px, transparent 8px 11px)' }} />
                     </span>
                   </div>
                   {contribution.parts.length > 0 && (
@@ -109,7 +109,7 @@ export default function ProjectFacts({ project }: { project: Project }) {
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-border px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+                className="pixel-button inline-flex max-w-full items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium"
               >
                 <span className="truncate">{link.replace(/^https?:\/\//, '')}</span>
                 <span aria-hidden>↗</span>
