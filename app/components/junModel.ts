@@ -38,7 +38,7 @@ function makeFace() {
     color: '#17253c', roughness: .42, metalness: .025, specularIntensity: .32,
     clearcoat: .12, clearcoatRoughness: .33, envMapIntensity: .26,
   });
-  // Draw the LEDs in the visor's local coordinates, so the light follows its curvature.
+  // Draw stepped LED shapes on the visor while leaving the surrounding 3D surface smooth.
   glass.onBeforeCompile = shader => {
     shader.uniforms.junGaze = gaze;
     shader.uniforms.junLid = lid;
@@ -49,20 +49,36 @@ function makeFace() {
       varying vec2 junFace;
       uniform vec2 junGaze;
       uniform float junLid;
+
+      float junBoxDistance(vec2 point, vec2 halfSize) {
+        vec2 edge = abs(point) - halfSize;
+        return length(max(edge, 0.0)) + min(max(edge.x, edge.y), 0.0);
+      }
+
+      float junLedCoverage(float edgeDistance) {
+        float aa = max(fwidth(edgeDistance) * 0.5, 0.001);
+        return 1.0 - smoothstep(-aa, aa, edgeDistance);
+      }
     ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
-      vec2 p = junFace - junGaze;
-      p.x = abs(p.x) - 0.394;
-      p.y = (p.y + 0.082) / junLid;
-      float d = length(p);
-      float disc = 1.0 - smoothstep(0.144, 0.164, d);
-      float halo = exp(-27.0 * max(d - 0.143, 0.0));
-      vec2 smile = junFace - vec2(0.0, -0.245);
-      float x = clamp(smile.x, -0.133, 0.133);
-      float line = distance(smile, vec2(x, 3.1*x*x - 0.041));
-      float mouth = 1.0 - smoothstep(0.018, 0.034, line);
-      totalEmissiveRadiance += vec3(0.002, 0.18, 1.15) * (halo + 0.55*exp(-54.0*line))
-        + vec3(0.065, 1.55, 2.15) * (disc + mouth);
+      vec2 eyes = junFace - junGaze;
+      eyes = vec2(abs(eyes.x) - 0.394, eyes.y + 0.082);
+      float eyeEdge = min(
+        junBoxDistance(eyes, vec2(0.143, 0.102 * junLid)),
+        junBoxDistance(eyes, vec2(0.102, 0.143 * junLid))
+      );
+
+      vec2 smile = vec2(abs(junFace.x), junFace.y);
+      float mouthEdge = junBoxDistance(smile - vec2(0.0, -0.286), vec2(0.062, 0.021));
+      mouthEdge = min(mouthEdge, junBoxDistance(smile - vec2(0.082, -0.256), vec2(0.022, 0.029)));
+      mouthEdge = min(mouthEdge, junBoxDistance(smile - vec2(0.123, -0.220), vec2(0.022, 0.026)));
+
+      float eyesLit = junLedCoverage(eyeEdge);
+      float mouthLit = junLedCoverage(mouthEdge);
+      float halo = 0.40 * exp(-36.0 * max(eyeEdge, 0.0))
+        + 0.20 * exp(-58.0 * max(mouthEdge, 0.0));
+      totalEmissiveRadiance += vec3(0.002, 0.18, 1.15) * halo
+        + vec3(0.065, 1.55, 2.15) * (eyesLit + mouthLit);
     `);
   };
   return { glass, gaze, lid };
