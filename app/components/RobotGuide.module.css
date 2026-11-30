@@ -29,7 +29,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
 }
 
 .threeStage[data-jun3d='ready'] + .fallback {
