@@ -142,17 +142,11 @@
     cursor: url('/cursors/jun-cursor.png') 2 2, url('/cursors/arrow-windows.png') 2 2, auto;
   }
 
-  body[data-portfolio-pointer] [data-project-prose],
-  body[data-portfolio-pointer] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, span, pre, code, td, th, figcaption):not(
-    :where(a[href] *, button *, [role='button'] *, [role='link'] *, [aria-hidden='true'], [aria-hidden='true'] *, .select-none, .select-none *)
-  ) {
-    cursor: var(--portfolio-text-cursor);
-  }
-
   body[data-portfolio-pointer] :where(input, textarea, select, [contenteditable], audio, video, [role='slider']) {
     cursor: auto;
   }
 
+  body[data-portfolio-pointer] :where([data-portfolio-text-hover]),
   body[data-portfolio-pointer] :where(input:is(:not([type]), [type='text']):enabled, textarea:enabled) {
     cursor: var(--portfolio-text-cursor);
   }
