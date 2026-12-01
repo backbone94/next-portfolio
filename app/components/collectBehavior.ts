@@ -50,7 +50,7 @@ export function collectBehavior(path: string) {
   const session = beginSession();
   const start = performance.now();
   const behavior: Behavior = {
-    view: crypto.randomUUID(), session: session.id, step: session.step, revision: 0, path,
+    view: crypto.randomUUID(), linkVisit: true, session: session.id, step: session.step, revision: 0, path,
     viewport: window.innerWidth < 768 ? 'narrow' : 'wide', depth: 0, events: [],
   };
   let sentDepth = -1;
@@ -136,14 +136,17 @@ export function collectBehavior(path: string) {
   document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('pagehide', flush);
 
-  return () => {
-    window.clearTimeout(first);
-    window.clearInterval(interval);
-    window.removeEventListener('scroll', observeScroll);
-    document.removeEventListener('pointermove', move);
-    document.removeEventListener('click', click, true);
-    document.removeEventListener('visibilitychange', onVisibility);
-    window.removeEventListener('pagehide', flush);
-    flush();
+  return {
+    view: behavior.view,
+    stop() {
+      window.clearTimeout(first);
+      window.clearInterval(interval);
+      window.removeEventListener('scroll', observeScroll);
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('click', click, true);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', flush);
+      flush();
+    },
   };
 }

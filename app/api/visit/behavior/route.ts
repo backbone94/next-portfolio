@@ -21,14 +21,15 @@ export async function POST(request: NextRequest) {
 
   try {
     if (!(await canRecordBehavior(request))) return done();
-    const { view, session, step, revision, path, viewport, depth, events } = behavior;
+    const { view, linkVisit, session, step, revision, path, viewport, depth, events } = behavior;
     await sql`
-      insert into visit_behavior (env, view_id, session_id, step, revision, path, viewport, scroll_depth, events)
-      values (${process.env.VERCEL_ENV ?? 'development'}, ${view}, ${session}, ${step}, ${revision}, ${path},
+      insert into visit_behavior (env, view_id, link_visit, session_id, step, revision, path, viewport, scroll_depth, events)
+      values (${process.env.VERCEL_ENV ?? 'development'}, ${view}, ${linkVisit}, ${session}, ${step}, ${revision}, ${path},
         ${viewport}, ${depth}, ${JSON.stringify(events)}::jsonb)
       on conflict (env, view_id) do update
         set revision = excluded.revision, scroll_depth = excluded.scroll_depth, events = excluded.events
         where visit_behavior.revision < excluded.revision
+          and visit_behavior.link_visit = excluded.link_visit
           and visit_behavior.session_id = excluded.session_id and visit_behavior.step = excluded.step
           and visit_behavior.path = excluded.path and visit_behavior.viewport = excluded.viewport
     `;

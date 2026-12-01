@@ -164,7 +164,7 @@ function insertVisit(
   visitor: string,
   ua: string,
   bot: boolean,
-  ran?: { webdriver: boolean },
+  ran?: { webdriver: boolean; view: string | null },
 ) {
   // 네트워크는 같은 쿼리 안에서 ip_asn 표로 찾는다. 시작 주소가 IP 이하인 대역 중 가장 뒤의 것을 고르고, 그 대역이 IP까지 닿을 때만 쓴다.
   // IP는 찾는 데만 쓰고 저장하지 않는다. 주소가 없거나 이상하면 null이라 아무것도 찾지 않는다
@@ -181,11 +181,14 @@ function insertVisit(
         select asn, name, range_end from ip_asn where range_start <= ${ip}::inet order by range_start desc limit 1
       ) nearest where range_end >= ${ip}::inet
     )
-    insert into visit_log (env, path, referrer, country, city, device, visitor, browser, lang, fetch_meta, js, webdriver, asn, network, is_bot)
+    insert into visit_log (env, path, referrer, country, city, device, visitor, browser, lang, fetch_meta, js, webdriver,
+      asn, network, is_bot, behavior_view_id)
     values (${process.env.VERCEL_ENV ?? 'development'}, ${path}, ${referrer},
       ${country}, ${city}, ${device(ua)}, ${visitor},
       ${browserLabel(ua)}, ${firstLanguage(request)}, ${request.headers.has('sec-fetch-mode')},
-      ${ran ? true : null}, ${ran ? ran.webdriver : null}, (select asn from net), (select name from net), ${bot})
+      ${ran ? true : null}, ${ran?.webdriver ?? null}, (select asn from net), (select name from net), ${bot}, ${ran?.view ?? null}::uuid)
+    on conflict (env, behavior_view_id) where behavior_view_id is not null do nothing
+    returning id
   `;
 }
 
@@ -228,28 +231,33 @@ export function recordVisit(request: NextRequest, event: NextFetchEvent) {
  * 처음 확인한 브라우저에는 무작위 값을 발급한다. 이미 기록된 첫 페이지도 같은 브라우저 값으로 바꾼다.
  * 사이트 안에서 이동한 화면은 여기서 새 방문으로 기록한다.
  */
-export async function confirmVisit(request: NextRequest, path: string, webdriver: boolean, navigated: boolean) {
+export async function confirmVisit(request: NextRequest, path: string, webdriver: boolean, navigated: boolean, behaviorView: string | null) {
   if (!sql || (await isOwner(request))) return;
   const ua = request.headers.get('user-agent') ?? '';
   const bot = !ua || BOT.test(ua) || webdriver;
+  const canLinkBehavior = !bot && allowsVisitorCookie(request);
+  const view = canLinkBehavior ? behaviorView : null;
   const previous = await requestVisitor(request);
-  const token = !bot && allowsVisitorCookie(request) && !visitorCookie(request)
+  const token = canLinkBehavior && !visitorCookie(request)
     ? crypto.randomUUID().replaceAll('-', '')
     : undefined;
   const visitor = token ? await browserVisitor(token) : previous;
   if (navigated) {
-    await insertVisit(request, path, null, visitor, ua, bot, { webdriver });
-    return token;
+    const inserted = await insertVisit(request, path, null, visitor, ua, bot, { webdriver, view });
+    return inserted.length ? token : undefined;
   }
+  const env = process.env.VERCEL_ENV ?? 'development';
   const confirmed = await sql`
-    update visit_log set js = true, webdriver = ${webdriver}, is_bot = is_bot or ${bot}, visitor = ${visitor}
+    update visit_log set js = true, webdriver = ${webdriver}, is_bot = is_bot or ${bot}, visitor = ${visitor},
+      behavior_view_id = ${view}::uuid
     where id = (
       select id from visit_log
-      where env = ${process.env.VERCEL_ENV ?? 'development'} and visitor = ${previous} and path = ${path}
+      where env = ${env} and visitor = ${previous} and path = ${path}
         and js is null and created_at > now() - interval '10 minutes'
       order by created_at desc, id desc limit 1
       for update skip locked
     )
+    and not exists (select 1 from visit_log where env = ${env} and behavior_view_id = ${view}::uuid)
     returning id
   `;
   return confirmed.length ? token : undefined;

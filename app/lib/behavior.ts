@@ -11,6 +11,7 @@ export type BehaviorEvent = [second: number, kind: 'move' | 'click' | 'scroll', 
 
 export type Behavior = {
   view: string;
+  linkVisit: boolean;
   session: string;
   step: number;
   revision: number;
@@ -41,10 +42,10 @@ function isBehaviorEvent(value: unknown): value is BehaviorEvent {
 
 export function parseBehavior(value: unknown): Behavior | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { view, session, step, revision, path, viewport, depth, events } = value as Partial<Behavior>;
+  const { view, linkVisit, session, step, revision, path, viewport, depth, events } = value as Partial<Behavior>;
   if (!isBehaviorId(view) || !isBehaviorId(session) || !integer(step, 1, 10000) || !integer(revision, 1, 10000) ||
     typeof path !== 'string' || path.length > 200 || !isViewport(viewport) || !integer(depth, 0, 100) ||
     !Array.isArray(events) || events.length > MAX_EVENTS || !events.every(isBehaviorEvent)) return null;
 
-  return { view, session, step, revision, path, viewport, depth, events };
+  return { view, linkVisit: linkVisit === true, session, step, revision, path, viewport, depth, events };
 }

@@ -21,7 +21,8 @@
 기존 운영 DB에서는 이 기능을 배포하기 전에 Neon SQL Editor에서 [db/visit_tracking.sql](db/visit_tracking.sql)을 실행합니다.
 IP 위치로 서울 자치구를 추정하는 기능을 배포하기 전에는 [db/visit_location.sql](db/visit_location.sql)을 적용합니다.
 서울 우편번호와 자치구를 연결할 때 [우정사업본부의 우편번호 부여표](https://www.koreapost.go.kr/kpost/subIndex/208.do?pSiteIdx=125)를 사용합니다.
-`/admin/behavior`의 히트맵과 세션 기록을 배포하기 전에는 [db/visit_behavior.sql](db/visit_behavior.sql)을 적용합니다.
+히트맵과 세션에 방문 목록과 같은 봇 필터를 적용하려면 배포 전에 [db/visit_behavior.sql](db/visit_behavior.sql)을 실행합니다.
+기존에 행동 기록을 쓰던 DB에서도 이 파일을 다시 실행하면 방문 기록을 연결하는 칸과 인덱스가 추가됩니다.
 새 DB를 만들 때는 `node --env-file=.env.local db/init.mjs`를 실행합니다.
 
 서버는 기존에 등록한 집 네트워크와 Vercel의 `EXCLUDED_IPS`에 설정한 고정 공인 IP를 기록에서 제외합니다.
