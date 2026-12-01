@@ -15,6 +15,7 @@ const tileWidth = 112;
 const tileHeight = 80;
 const signalDuration = 420;
 const clickTarget = 'a[href], button, [role="button"], [role="link"]';
+const nonTextTarget = `${clickTarget}, input, textarea, select, audio, video, [contenteditable], [role="slider"], [aria-hidden="true"], .select-none`;
 const traces = [
   [[10, 28], [30, 28], [30, 39], [49, 39]],
   [[101, 32], [85, 32], [85, 42], [66, 42]],
@@ -32,6 +33,28 @@ const tracePaths = traces.map(trace => {
   }
   return path;
 });
+
+function selectableTextTarget({ x, y }: Position, range: Range) {
+  const target = document.elementFromPoint(x, y);
+  if (!target || target.closest(nonTextTarget)) return null;
+
+  const caretDocument = document as Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node } | null;
+  };
+  const node = caretDocument.caretPositionFromPoint?.(x, y)?.offsetNode
+    ?? document.caretRangeFromPoint?.(x, y)?.startContainer;
+  if (!(node instanceof Text) || !target.contains(node)) return null;
+
+  const parent = node.parentElement;
+  if (!parent || parent.closest(nonTextTarget) || getComputedStyle(parent).userSelect === 'none') return null;
+
+  // 빈 곳에서도 브라우저가 가장 가까운 글자를 돌려주므로, 줄마다 글자가 놓인 범위를 확인한다.
+  range.selectNodeContents(node);
+  for (const rect of range.getClientRects()) {
+    if (x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom) return target;
+  }
+  return null;
+}
 
 function findTrace(point: Position): TraceLocation | null {
   const column = Math.floor(point.x / tileWidth);
@@ -169,13 +192,27 @@ export default function CursorPixels() {
     let queuedTrace: TraceLocation | null = null;
     let lastSignalPosition: Position | null = null;
     let sparkAnimation: Animation | null = null;
+    let cursorNeedsSync = false;
+    let textTarget: Element | null = null;
+    const textRange = document.createRange();
     const changedBits = new Map<string, number>();
+
+    const setTextTarget = (target: Element | null) => {
+      if (target === textTarget) return;
+      textTarget?.removeAttribute('data-portfolio-text-hover');
+      textTarget = target;
+      textTarget?.setAttribute('data-portfolio-text-hover', '');
+    };
 
     const schedulePaint = () => {
       if (!pointer || !size || frame !== null) return;
       frame = requestAnimationFrame(time => {
         frame = null;
         if (!pointer) return;
+        if (cursorNeedsSync) {
+          cursorNeedsSync = false;
+          setTextTarget(selectableTextTarget(pointer, textRange));
+        }
 
         const elapsed = previousTime === null ? 16 : Math.min(50, time - previousTime);
         previousTime = time;
@@ -215,6 +252,11 @@ export default function CursorPixels() {
       });
     };
 
+    const repaint = () => {
+      cursorNeedsSync = true;
+      schedulePaint();
+    };
+
     const move = (event: PointerEvent) => {
       if (!canAnimate() || event.pointerType !== 'mouse') return;
       pointer = { x: event.clientX, y: event.clientY };
@@ -226,7 +268,7 @@ export default function CursorPixels() {
           lastSignalPosition = pagePosition;
         }
       }
-      schedulePaint();
+      repaint();
     };
 
     const press = (event: PointerEvent) => {
@@ -249,6 +291,8 @@ export default function CursorPixels() {
       sparkAnimation?.cancel();
       sparkAnimation = null;
       pointer = null;
+      cursorNeedsSync = false;
+      setTextTarget(null);
       center = null;
       strength = 0;
       previousTime = null;
@@ -265,7 +309,7 @@ export default function CursorPixels() {
 
     const syncColor = () => {
       color = getComputedStyle(layer).color;
-      schedulePaint();
+      repaint();
     };
 
     const resize = () => {
@@ -296,7 +340,7 @@ export default function CursorPixels() {
     window.addEventListener('pointerdown', press, { passive: true });
     window.addEventListener('pointerout', leave);
     window.addEventListener('blur', hide);
-    window.addEventListener('scroll', schedulePaint, { passive: true });
+    window.addEventListener('scroll', repaint, { capture: true, passive: true });
     window.addEventListener('resize', resize);
     desktopMotion.addEventListener('change', resize);
     forcedColors.addEventListener('change', resize);
@@ -308,7 +352,7 @@ export default function CursorPixels() {
       window.removeEventListener('pointerdown', press);
       window.removeEventListener('pointerout', leave);
       window.removeEventListener('blur', hide);
-      window.removeEventListener('scroll', schedulePaint);
+      window.removeEventListener('scroll', repaint, true);
       window.removeEventListener('resize', resize);
       desktopMotion.removeEventListener('change', resize);
       forcedColors.removeEventListener('change', resize);
