@@ -39,7 +39,7 @@ export default function VisitBeacon() {
     const navigated = previous.current != null && previous.current !== pathname;
     previous.current = pathname;
     if (!RECORDED.test(pathname)) return;
-    const stopBehavior = collectBehavior(pathname);
+    const behavior = collectBehavior(pathname);
 
     // 실행 표시를 보낸 뒤에만 머문 시간을 보낸다. 서버는 실행 표시가 된 방문에만 시간을 적는다
     let confirmation: Promise<boolean> | undefined;
@@ -64,7 +64,7 @@ export default function VisitBeacon() {
     };
 
     const timer = setTimeout(() => {
-      confirmation = send({ path: pathname, webdriver: navigator.webdriver === true, navigated });
+      confirmation = send({ path: pathname, webdriver: navigator.webdriver === true, navigated, view: behavior?.view });
     }, 1000);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', report);
@@ -74,7 +74,7 @@ export default function VisitBeacon() {
       window.removeEventListener('pagehide', report);
       // 사이트 안에서 다른 화면으로 옮겼다. 이 화면에 머문 시간을 마저 보낸다
       report();
-      stopBehavior?.();
+      behavior?.stop();
     };
   }, [pathname]);
 

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isBehaviorId } from '@/app/lib/behavior';
 import { isRecordedPage } from '@/app/lib/recorded-page';
 import { confirmVisit, recordDuration, VISITOR_COOKIE, VISITOR_COOKIE_AGE } from '@/app/lib/visit';
 
@@ -8,7 +9,7 @@ import { confirmVisit, recordDuration, VISITOR_COOKIE, VISITOR_COOKIE_AGE } from
  */
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as
-    | { path?: unknown; webdriver?: unknown; navigated?: unknown; seconds?: unknown }
+    | { path?: unknown; webdriver?: unknown; navigated?: unknown; seconds?: unknown; view?: unknown }
     | null;
   const path = typeof body?.path === 'string' ? body.path.slice(0, 200) : '';
   if (!isRecordedPage(path)) return new Response(null, { status: 204 });
@@ -22,7 +23,8 @@ export async function POST(request: NextRequest) {
       );
     }
   } else {
-    const token = await confirmVisit(request, path, body?.webdriver === true, body?.navigated === true).catch((error) => {
+    const view = isBehaviorId(body?.view) ? body.view : null;
+    const token = await confirmVisit(request, path, body?.webdriver === true, body?.navigated === true, view).catch((error) => {
       console.warn('[visit] 실행 확인 기록 실패', error instanceof Error ? error.message : error);
       return undefined;
     });

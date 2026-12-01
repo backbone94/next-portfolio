@@ -77,7 +77,7 @@ const SUSPECT = `browser is not null and (webdriver is true or (js is not true a
  * 화면 실행이 확인됐고 봇이나 스팸으로 분류할 신호가 없는 방문을 표시한다.
  * 방금 들어와 실행 신호를 기다리는 방문은 신호가 올 때까지 빠진다. 판별 정보(browser)가 없는 예전 방문도 빠진다
  */
-const VISIBLE_VISIT = `not is_bot and browser is not null and js is true and not (${SUSPECT})`;
+export const VISIBLE_VISIT = `not is_bot and browser is not null and js is true and not (${SUSPECT})`;
 
 /** 방문 한 건. 시각은 한국 시간으로 초까지 보여 준다. */
 export type Visit = {
