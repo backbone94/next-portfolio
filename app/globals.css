@@ -130,13 +130,37 @@
   }
 }
 
-.cursor-pixels {
+.cursor-pixels,
+.cursor-spark {
   display: none;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  body {
+  body[data-portfolio-pointer] {
+    --portfolio-text-cursor: url('/cursors/text-pixel.png') 7 10, text;
     isolation: isolate;
+    cursor: url('/cursors/jun-cursor.png') 2 2, url('/cursors/arrow-windows.png') 2 2, auto;
+  }
+
+  body[data-portfolio-pointer] [data-project-prose],
+  body[data-portfolio-pointer] :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, span, pre, code, td, th, figcaption):not(
+    :where(a[href] *, button *, [role='button'] *, [role='link'] *, [aria-hidden='true'], [aria-hidden='true'] *, .select-none, .select-none *)
+  ) {
+    cursor: var(--portfolio-text-cursor);
+  }
+
+  body[data-portfolio-pointer] :where(input, textarea, select, [contenteditable], audio, video, [role='slider']) {
+    cursor: auto;
+  }
+
+  body[data-portfolio-pointer] :where(input:is(:not([type]), [type='text']):enabled, textarea:enabled) {
+    cursor: var(--portfolio-text-cursor);
+  }
+
+  body[data-portfolio-pointer] :where(a[href], button:enabled, [role='button'], [role='link']):not(
+    :where([aria-disabled='true'], [aria-disabled='true'] *)
+  ) {
+    cursor: url('/cursors/hand.png') 11 0, pointer;
   }
 
   .cursor-pixels {
@@ -163,6 +187,19 @@
 
   .cursor-pixels[data-active] {
     opacity: .46;
+  }
+
+  body[data-portfolio-pointer] > .cursor-spark {
+    position: fixed;
+    z-index: 45;
+    display: block;
+    width: 3px;
+    height: 3px;
+    pointer-events: none;
+    opacity: 0;
+    color: rgb(var(--accent));
+    background: currentColor;
+    box-shadow: -7px 0, 7px 0, 0 -7px, 0 7px;
   }
 }
 

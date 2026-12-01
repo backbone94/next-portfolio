@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 type Position = { x: number; y: number };
@@ -13,6 +14,7 @@ type MatrixActivity = {
 const tileWidth = 112;
 const tileHeight = 80;
 const signalDuration = 420;
+const clickTarget = 'a[href], button, [role="button"], [role="link"]';
 const traces = [
   [[10, 28], [30, 28], [30, 39], [49, 39]],
   [[101, 32], [85, 32], [85, 42], [66, 42]],
@@ -140,16 +142,22 @@ function drawMatrix(
 }
 
 export default function CursorPixels() {
+  const pathname = usePathname();
+  const isPortfolioPage = pathname === '/' || pathname === '/ask' || pathname.startsWith('/projects/');
   const layerRef = useRef<HTMLCanvasElement>(null);
+  const sparkRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const layer = layerRef.current;
-    if (!layer) return;
+    const spark = sparkRef.current;
+    if (!isPortfolioPage || !layer || !spark) return;
 
     const context = layer.getContext('2d');
     if (!context) return;
 
     const desktopMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const forcedColors = window.matchMedia('(forced-colors: active)');
+    const canAnimate = () => desktopMotion.matches && !forcedColors.matches;
     let size = 0;
     let color = '';
     let pointer: Position | null = null;
@@ -160,6 +168,7 @@ export default function CursorPixels() {
     let signal: ActiveSignal | null = null;
     let queuedTrace: TraceLocation | null = null;
     let lastSignalPosition: Position | null = null;
+    let sparkAnimation: Animation | null = null;
     const changedBits = new Map<string, number>();
 
     const schedulePaint = () => {
@@ -207,7 +216,7 @@ export default function CursorPixels() {
     };
 
     const move = (event: PointerEvent) => {
-      if (!desktopMotion.matches || event.pointerType !== 'mouse') return;
+      if (!canAnimate() || event.pointerType !== 'mouse') return;
       pointer = { x: event.clientX, y: event.clientY };
       const pagePosition = { x: pointer.x + window.scrollX, y: pointer.y + window.scrollY };
       if (!lastSignalPosition || Math.hypot(pagePosition.x - lastSignalPosition.x, pagePosition.y - lastSignalPosition.y) >= 18) {
@@ -220,7 +229,25 @@ export default function CursorPixels() {
       schedulePaint();
     };
 
+    const press = (event: PointerEvent) => {
+      if (!canAnimate() || event.pointerType !== 'mouse' || event.button !== 0 || !(event.target instanceof Element)) return;
+      const target = event.target.closest(clickTarget);
+      if (!target || target.closest(':disabled, [aria-disabled="true"]')) return;
+
+      sparkAnimation?.cancel();
+      spark.style.left = `${event.clientX}px`;
+      spark.style.top = `${event.clientY}px`;
+      sparkAnimation = spark.animate([
+        { opacity: .85, transform: 'translate(-50%, -50%) scale(.65)' },
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(1.8)' },
+      ], { duration: 280, easing: 'steps(6, end)' });
+    };
+
     const hide = () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      sparkAnimation?.cancel();
+      sparkAnimation = null;
       pointer = null;
       center = null;
       strength = 0;
@@ -242,7 +269,9 @@ export default function CursorPixels() {
     };
 
     const resize = () => {
-      if (!desktopMotion.matches) {
+      const enabled = canAnimate();
+      document.body.toggleAttribute('data-portfolio-pointer', enabled);
+      if (!enabled) {
         hide();
         return;
       }
@@ -264,23 +293,33 @@ export default function CursorPixels() {
     resize();
 
     window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', press, { passive: true });
     window.addEventListener('pointerout', leave);
     window.addEventListener('blur', hide);
     window.addEventListener('scroll', schedulePaint, { passive: true });
     window.addEventListener('resize', resize);
     desktopMotion.addEventListener('change', resize);
+    forcedColors.addEventListener('change', resize);
     return () => {
       theme.disconnect();
-      if (frame !== null) cancelAnimationFrame(frame);
       hide();
+      document.body.removeAttribute('data-portfolio-pointer');
       window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', press);
       window.removeEventListener('pointerout', leave);
       window.removeEventListener('blur', hide);
       window.removeEventListener('scroll', schedulePaint);
       window.removeEventListener('resize', resize);
       desktopMotion.removeEventListener('change', resize);
+      forcedColors.removeEventListener('change', resize);
     };
-  }, []);
+  }, [isPortfolioPage]);
 
-  return <canvas ref={layerRef} className="cursor-pixels" aria-hidden="true" />;
+  if (!isPortfolioPage) return null;
+  return (
+    <>
+      <canvas ref={layerRef} className="cursor-pixels" aria-hidden="true" />
+      <span ref={sparkRef} className="cursor-spark" aria-hidden="true" />
+    </>
+  );
 }
