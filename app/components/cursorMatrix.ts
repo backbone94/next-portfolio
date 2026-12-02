@@ -3,7 +3,7 @@ export type TraceLocation = { row: number; column: number; traceIndex: number };
 export type Ripple = Position & { startedAt: number };
 
 type Spotlight = Position & { strength: number };
-type Wave = Position & { radius: number; strength: number };
+export type Wave = Position & { radius: number; strength: number };
 type MatrixPoint = Position & { light: number };
 type ProjectPoint = (x: number, y: number) => MatrixPoint;
 type MatrixActivity = {
@@ -20,7 +20,7 @@ const spotlightRadius = 144;
 const waveFront = 50;
 const waveTail = 115;
 const rippleAmplitude = .1;
-export const rippleDuration = 1400;
+export const rippleDuration = 1200;
 
 const traces = [
   [[10, 28], [30, 28], [30, 39], [49, 39]],

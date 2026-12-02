@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { drawMatrix, findTrace, rippleDuration, rippleFrame, type Position, type Ripple, type TraceLocation } from './cursorMatrix';
+import { createScreenRipple } from './screenRipple';
 
 type ActiveSignal = TraceLocation & { startedAt: number };
 
@@ -38,15 +39,18 @@ export default function CursorPixels() {
   const isPortfolioPage = pathname === '/' || pathname === '/ask' || pathname.startsWith('/projects/');
   const layerRef = useRef<HTMLCanvasElement>(null);
   const sparkRef = useRef<HTMLSpanElement>(null);
+  const filtersRef = useRef<SVGDefsElement>(null);
 
   useEffect(() => {
     const layer = layerRef.current;
     const spark = sparkRef.current;
-    if (!isPortfolioPage || !layer || !spark) return;
+    const filters = filtersRef.current;
+    if (!isPortfolioPage || !layer || !spark || !filters) return;
 
     const context = layer.getContext('2d');
     if (!context) return;
 
+    const screenRipple = createScreenRipple(filters);
     const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const forcedColors = window.matchMedia('(forced-colors: active)');
@@ -83,6 +87,7 @@ export default function CursorPixels() {
         frame = null;
         ripples = ripples.filter(ripple => time - ripple.startedAt < rippleDuration);
         if (!pointer && !ripples.length) {
+          screenRipple.clear();
           context.clearRect(0, 0, width, height);
           return;
         }
@@ -123,10 +128,11 @@ export default function CursorPixels() {
 
         const { scrollX, scrollY } = window;
         const spotlight = center && { x: center.x + scrollX, y: center.y + scrollY, strength };
-        const reach = Math.min(490, Math.max(290, Math.max(width, height) * .4));
+        const reach = Math.min(800, Math.max(360, Math.max(width, height) * .58));
         const waves = ripples.map(ripple => rippleFrame(ripple, time, reach));
         const pulse = signal && { ...signal, progress: (time - signal.startedAt) / signalDuration };
         drawMatrix(context, width, height, scrollX, scrollY, color, { changedBits, pulse, spotlight, waves });
+        screenRipple.paint(waves, width, height, scrollX, scrollY);
         if (!settled || signal || ripples.length) schedulePaint();
       });
     };
@@ -134,6 +140,11 @@ export default function CursorPixels() {
     const repaint = () => {
       cursorNeedsSync = true;
       schedulePaint();
+    };
+
+    const viewportChanged = () => {
+      screenRipple.invalidate();
+      repaint();
     };
 
     const move = (event: PointerEvent) => {
@@ -177,6 +188,7 @@ export default function CursorPixels() {
         y: point.y + window.scrollY,
         startedAt: performance.now(),
       }];
+      screenRipple.invalidate();
       schedulePaint();
     };
 
@@ -196,7 +208,10 @@ export default function CursorPixels() {
       lastSignalPosition = null;
       changedBits.clear();
       if (ripples.length) schedulePaint();
-      else context.clearRect(0, 0, width, height);
+      else {
+        screenRipple.clear();
+        context.clearRect(0, 0, width, height);
+      }
     };
 
     const leave = (event: PointerEvent) => {
@@ -225,6 +240,7 @@ export default function CursorPixels() {
         layer.height = pixelHeight;
       }
       context.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+      screenRipple.invalidate();
       syncColor();
     };
 
@@ -242,7 +258,7 @@ export default function CursorPixels() {
     window.addEventListener('click', clickBackground, { passive: true });
     window.addEventListener('pointerout', leave);
     window.addEventListener('blur', hideCursor);
-    window.addEventListener('scroll', repaint, { capture: true, passive: true });
+    window.addEventListener('scroll', viewportChanged, { capture: true, passive: true });
     window.addEventListener('resize', resize);
     desktopPointer.addEventListener('change', preferencesChanged);
     reducedMotion.addEventListener('change', preferencesChanged);
@@ -257,7 +273,7 @@ export default function CursorPixels() {
       window.removeEventListener('click', clickBackground);
       window.removeEventListener('pointerout', leave);
       window.removeEventListener('blur', hideCursor);
-      window.removeEventListener('scroll', repaint, true);
+      window.removeEventListener('scroll', viewportChanged, true);
       window.removeEventListener('resize', resize);
       desktopPointer.removeEventListener('change', preferencesChanged);
       reducedMotion.removeEventListener('change', preferencesChanged);
@@ -270,6 +286,9 @@ export default function CursorPixels() {
     <>
       <canvas ref={layerRef} className="cursor-pixels" aria-hidden="true" />
       <span ref={sparkRef} className="cursor-spark" aria-hidden="true" />
+      <svg className="screen-ripple-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs ref={filtersRef} />
+      </svg>
     </>
   );
 }
