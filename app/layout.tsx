@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { ASK_HOOK_SCRIPT } from './components/AskHook';
 import CursorPixels from './components/CursorPixels';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: ASK_HOOK_SCRIPT }} />
       </head>
       <body>
         <CursorPixels />

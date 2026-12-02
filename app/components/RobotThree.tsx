@@ -13,6 +13,8 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { clearJunArrival, getJunArrivalPose, registerJunCapture, type JunBounds } from '../lib/junHandoff';
+import { getAskTransition } from '../lib/motion';
 import { makeJunModel } from './junModel';
 import styles from './RobotGuide.module.css';
 import { watchInputCaret } from './watchInputCaret';
@@ -71,27 +73,40 @@ export default function RobotThree({
     scene.add(model.head);
 
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const destination = holder.parentElement;
+    const arrival = destination ? getJunArrivalPose(destination) : undefined;
+    let holdArrival = arrival !== undefined;
     let visible = false;
     let contextLost = false;
+    let frozen = false;
+    let disposed = false;
     let raf = 0;
     let lastFrame = 0;
-    let elapsed = 0;
-    let blinkAt = 2.7;
-    let blinkNumber = 0;
-    let nodAge = NOD_DURATION;
-    let aimX = 0;
-    let aimY = 0;
+    let elapsed = arrival?.elapsed ?? 0;
+    let blinkAt = arrival?.blinkAt ?? 2.7;
+    let blinkNumber = arrival?.blinkNumber ?? 0;
+    let nodAge = arrival?.nodAge ?? NOD_DURATION;
+    let lookX = arrival?.lookX ?? 0;
+    let lookY = arrival?.lookY ?? 0;
+    let aimX = lookX;
+    let aimY = lookY;
+    let pointer: { x: number; y: number } | undefined;
     let caretAim: { x: number; y: number } | null = null;
-    let lookX = 0;
-    let lookY = 0;
     let showStillGreeting = false;
     let stillTimer = 0;
     let interval = 1000 / 40;
 
-    function draw(delta: number, still: boolean) {
-      if (contextLost) return;
+    function draw(delta: number, still: boolean, inFlight = false) {
+      if (contextLost || (frozen && !inFlight)) return;
+      if (holdArrival) {
+        delta = 0;
+        still = false;
+      }
       const time = still ? 0 : elapsed;
-      const response = caretAim ? 13 : 7;
+      const settledResponse = caretAim ? 13 : 7;
+      const response = arrival
+        ? MathUtils.lerp(3, settledResponse, MathUtils.clamp((elapsed - arrival.elapsed) / .24, 0, 1))
+        : settledResponse;
       lookX = still ? 0 : MathUtils.damp(lookX, caretAim?.x ?? aimX, response, delta);
       lookY = still ? 0 : MathUtils.damp(lookY, caretAim?.y ?? aimY, response, delta);
 
@@ -120,15 +135,20 @@ export default function RobotThree({
       model.face.lid.value = blink * (1 - nod * .39);
 
       renderer.render(scene, camera);
+      if (inFlight) return;
       holder!.dataset.jun3d = 'ready';
+      if (holdArrival && destination) {
+        holdArrival = false;
+        clearJunArrival(destination);
+      }
     }
 
     function frame(now: number) {
       raf = 0;
-      if (!visible || document.hidden || motion.matches || contextLost) return;
+      if (!visible || document.hidden || motion.matches || contextLost || frozen) return;
       const elapsedMs = lastFrame ? now - lastFrame : interval;
       if (elapsedMs >= interval - 1) {
-        const delta = Math.min(elapsedMs / 1000, .06);
+        const delta = holdArrival ? 0 : Math.min(elapsedMs / 1000, .06);
         elapsed += delta;
         nodAge = Math.min(nodAge + delta, NOD_DURATION);
         lastFrame = now;
@@ -141,10 +161,77 @@ export default function RobotThree({
       cancelAnimationFrame(raf);
       raf = 0;
       lastFrame = 0;
-      if (!visible || document.hidden || contextLost) return;
+      if (!visible || document.hidden || contextLost || frozen) return;
       if (motion.matches) draw(0, true);
       else raf = requestAnimationFrame(frame);
     }
+
+    const unregisterCapture = registerJunCapture(holder, () => {
+      if (contextLost || frozen || !canvas.width || !canvas.height) return;
+      const still = document.createElement('canvas');
+      still.width = canvas.width;
+      still.height = canvas.height;
+      const context = still.getContext('2d');
+      if (!context) return;
+
+      function copyFrame() {
+        if (renderer.getContext().isContextLost()) return false;
+        try {
+          // WebGL 버퍼가 비기 전에 현재 자세를 도착용 정지 프레임에 남긴다.
+          renderer.render(scene, camera);
+          context!.clearRect(0, 0, still.width, still.height);
+          context!.drawImage(canvas, 0, 0);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      if (!copyFrame()) return;
+      frozen = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      window.addEventListener('pointermove', rememberPointer, { passive: true });
+      const pose = { elapsed, blinkAt, blinkNumber, nodAge, lookX, lookY };
+      let flightRaf = 0;
+      let flightEnded = false;
+
+      return {
+        canvas,
+        still,
+        pose,
+        start: (getBounds) => {
+          let previous = 0;
+          function fly(now: number) {
+            if (flightEnded || document.hidden || motion.matches || renderer.getContext().isContextLost()) return;
+
+            const elapsedMs = previous ? now - previous : 0;
+            if (!previous || elapsedMs >= interval - 1) {
+              const delta = Math.min(elapsedMs / 1000, .06);
+              aimAt(getBounds());
+              elapsed += delta;
+              nodAge = Math.min(nodAge + delta, NOD_DURATION);
+              draw(delta, false, true);
+              if (!previous) still.remove();
+              previous = now;
+            }
+            flightRaf = requestAnimationFrame(fly);
+          }
+          flightRaf = requestAnimationFrame(fly);
+        },
+        finish: () => {
+          flightEnded = true;
+          cancelAnimationFrame(flightRaf);
+          window.removeEventListener('pointermove', rememberPointer);
+          if (canvas.parentElement && canvas.parentElement !== holder) {
+            if (copyFrame()) Object.assign(pose, { elapsed, blinkAt, blinkNumber, nodAge, lookX, lookY });
+            canvas.replaceWith(still);
+          } else if (!disposed) {
+            frozen = false;
+            syncPlayback();
+          }
+        },
+      };
+    });
 
     function resize() {
       const width = holder!.clientWidth;
@@ -159,14 +246,25 @@ export default function RobotThree({
       if (visible && !document.hidden) draw(0, motion.matches);
     }
 
+    function rememberPointer(event: PointerEvent) {
+      if (event.pointerType !== 'touch') pointer = { x: event.clientX, y: event.clientY };
+    }
+
+    function aimAt({ left, top, width, height }: JunBounds) {
+      if (!pointer || !width || !height) return;
+      aimX = MathUtils.clamp((pointer.x - left - width / 2) / (width * 1.4), -1, 1);
+      aimY = MathUtils.clamp((top + height / 2 - pointer.y) / (height * 1.25), -1, 1);
+    }
+
     function track(event: PointerEvent) {
       if (event.pointerType === 'touch' || !visible || document.hidden || motion.matches) return;
-      const bounds = holder!.getBoundingClientRect();
-      aimX = MathUtils.clamp((event.clientX - bounds.left - bounds.width / 2) / (bounds.width * 1.4), -1, 1);
-      aimY = MathUtils.clamp((bounds.top + bounds.height / 2 - event.clientY) / (bounds.height * 1.25), -1, 1);
+      rememberPointer(event);
+      aimAt(holder!.getBoundingClientRect());
     }
 
     function center() {
+      if (frozen) return;
+      pointer = undefined;
       aimX = 0;
       aimY = 0;
     }
@@ -238,6 +336,8 @@ export default function RobotThree({
     canvas.addEventListener('webglcontextrestored', restore);
 
     return () => {
+      disposed = true;
+      unregisterCapture();
       greet.current = null;
       cancelAnimationFrame(raf);
       window.clearTimeout(stillTimer);
@@ -252,14 +352,20 @@ export default function RobotThree({
       dimensions.disconnect();
       themeObserver.disconnect();
       releaseCaret?.();
-      model.dispose();
-      reflection?.dispose();
-      studio.dispose();
-      generator.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      canvas.remove();
+      if (canvas.parentElement === holder) canvas.remove();
       delete holder.dataset.jun3d;
+
+      const dispose = () => {
+        model.dispose();
+        reflection?.dispose();
+        studio.dispose();
+        generator.dispose();
+        renderer.dispose();
+        renderer.forceContextLoss();
+      };
+      const transition = getAskTransition();
+      if (transition) void transition.then(dispose);
+      else dispose();
     };
   }, [inputRef]);
 

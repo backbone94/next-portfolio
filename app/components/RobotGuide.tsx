@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { GUIDE_EVENT, GUIDE_LINES, type GuideCue, type GuideMessage } from '../lib/guide';
 import JunFace from './JunFace';
+import JunTransitionFace from './JunTransitionFace';
 import styles from './RobotGuide.module.css';
 
 /** 안내 로봇의 이름. 대화 화면의 프로필과 말풍선 자기소개에 같이 쓴다. */
@@ -77,19 +78,19 @@ export default function RobotGuide({ cue, inputRef }: { cue: GuideCue; inputRef:
   return (
     <div className={`flex min-w-0 select-none flex-col items-center gap-2 ${styles.artwork}`}>
       <div className="relative w-[150px] pb-2 sm:w-[200px]">
-        <span aria-hidden className={`pointer-events-none absolute inset-x-1/4 bottom-0 h-[13%] rounded-[50%] motion-safe:animate-[guide-shadow_3.22s_ease-in-out_infinite] ${styles.shadow}`} />
+        <span aria-hidden className={`ask-entry-fade pointer-events-none absolute inset-x-1/4 bottom-0 h-[13%] rounded-[50%] motion-safe:animate-[guide-shadow_3.22s_ease-in-out_infinite] ${styles.shadow}`} />
         <button
           type="button"
           aria-label="Jun에게 인사하기"
           onClick={onPoke}
           className="relative block aspect-[7/5] w-full cursor-pointer touch-manipulation"
         >
-          <JunFace greetingCount={greetingCount} inputRef={inputRef} />
+          <JunTransitionFace page="ask" greetingCount={greetingCount} inputRef={inputRef} />
         </button>
       </div>
       <p
         aria-hidden="true"
-        className="pixel-panel font-bold relative max-w-full px-3.5 py-2 text-center text-sm leading-snug text-text"
+        className="ask-entry-fade pixel-panel font-bold relative max-w-full px-3.5 py-2 text-center text-sm leading-snug text-text"
       >
         <span aria-hidden className="absolute left-1/2 top-0 h-2 w-3 -translate-x-1/2 -translate-y-full border-x-2 border-t-2 border-border bg-surface" />
         <span key={poke ? `poke-${poke.id}` : idle ? `talk-${turn}` : current} className="relative block animate-[guide-in_0.25s_ease-out]">

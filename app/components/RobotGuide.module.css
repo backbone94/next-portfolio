@@ -1,11 +1,11 @@
 .artwork {
-  --jun-still: url('/guide/jun-day.webp');
+  --jun-still: url('/guide/jun-day.webp?v=2');
   --jun-shadow: 22 35 65 / 0.24;
 }
 
 :global(:root[data-theme='dark']) .artwork,
 :global(:root[data-system-dark]:not([data-theme])) .artwork {
-  --jun-still: url('/guide/jun-night.webp');
+  --jun-still: url('/guide/jun-night.webp?v=2');
   --jun-shadow: 0 0 0 / 0.48;
 }
 

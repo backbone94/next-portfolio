@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import AskHook from './components/AskHook';
+import AskPageLink from './components/AskPageLink';
 import JsonLd from './components/JsonLd';
-import JunFace from './components/JunFace';
+import JunTransitionFace from './components/JunTransitionFace';
 import PixelSurface from './components/PixelSurface';
 import robotStyles from './components/RobotGuide.module.css';
 import { getProject, projects } from './content/projects';
-import { ASK_PATH } from './content/site';
 import styles from './PortfolioHome.module.css';
 
 const leadProject = getProject('bgneye-jamsil') ?? projects[0];
@@ -15,12 +16,27 @@ export default function PortfolioHome() {
   const leadHref = `/projects/${leadProject.slug}`;
 
   return (
-    <div className={styles.home}>
+    <div className={styles.home} data-ask-home-screen>
       <JsonLd />
+      <section className={styles.ask} aria-labelledby="ask-title">
+        <AskPageLink className={styles.askLink}>
+          <div>
+            <h1 id="ask-title" className="font-bold">Jun에게 물어보기</h1>
+            <AskHook />
+            <span className={`${styles.askAction} font-bold`} aria-hidden="true">
+              질문하기 <span className={styles.actionArrow}>↗</span>
+            </span>
+          </div>
+          <span className={`${styles.askJun} ${robotStyles.artwork}`} aria-hidden="true">
+            <JunTransitionFace page="home" />
+          </span>
+        </AskPageLink>
+      </section>
+
       <section className={styles.hero} aria-labelledby="featured-title">
         <div className={styles.heroCopy}>
           <p className={`${styles.eyebrow} font-bold`}>대표 프로젝트</p>
-          <h1 id="featured-title" className={`${styles.heroTitle} font-bold`}>{leadProject.title}</h1>
+          <h2 id="featured-title" className={`${styles.heroTitle} font-bold`}>{leadProject.title}</h2>
           <div className={styles.actions}>
             <Link href={leadHref} className={styles.primaryLink}>
               <PixelSurface size={4} className={`${styles.primary} font-bold`}>
@@ -73,21 +89,6 @@ export default function PortfolioHome() {
             );
           })}
         </ul>
-      </section>
-
-      <section className={styles.ask} aria-labelledby="ask-title">
-        <Link href={ASK_PATH} aria-labelledby="ask-title" className={styles.askLink}>
-          <div>
-            <h2 id="ask-title" className="font-bold">Jun에게 물어보기</h2>
-            <p>프로젝트에서 맡은 일이나 기술을 선택한 이유를 물어보세요.</p>
-            <span className={`${styles.askAction} font-bold`} aria-hidden="true">
-              질문하기 <span className={styles.actionArrow}>↗</span>
-            </span>
-          </div>
-          <span className={`${styles.askJun} ${robotStyles.artwork}`} aria-hidden="true">
-            <JunFace />
-          </span>
-        </Link>
       </section>
     </div>
   );

@@ -2,3 +2,19 @@
 export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+
+let askTransitionFinished: Promise<void> | undefined;
+
+export function trackAskTransition(finished: Promise<void>, onFinish: () => void) {
+  const settled = finished.catch(() => {});
+  askTransitionFinished = settled;
+  void settled.then(() => {
+    if (askTransitionFinished !== settled) return;
+    askTransitionFinished = undefined;
+    onFinish();
+  });
+}
+
+export function getAskTransition() {
+  return askTransitionFinished;
+}

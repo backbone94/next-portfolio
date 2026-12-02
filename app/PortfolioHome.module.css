@@ -7,6 +7,7 @@
   --color-surface: rgb(var(--surface-2));
   width: min(100% - 2.5rem, 74rem);
   margin-inline: auto;
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
   color: var(--color-ink);
 }
 .hero {
@@ -14,7 +15,7 @@
   grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
   align-items: center;
   gap: clamp(1.5rem, 6vw, 5rem);
-  padding-block: clamp(2.5rem, 7vw, 6.5rem) clamp(3rem, 7vw, 6.5rem);
+  padding-block: clamp(5.75rem, 10vw, 9.5rem) clamp(3rem, 7vw, 6.5rem);
 }
 .heroCopy, .feature { min-width: 0; }
 .eyebrow {
@@ -78,7 +79,7 @@
 .duration { white-space: nowrap; color: var(--color-accent); font-size: .75rem; }
 .projects { scroll-margin-top: 5rem; }
 .sectionTitle,
-.ask h2 { font-size: clamp(1.4rem, 3vw, 2.3rem); line-height: 1.25; letter-spacing: -.035em; }
+.ask h1 { font-size: clamp(1.4rem, 3vw, 2.3rem); line-height: 1.25; letter-spacing: -.035em; }
 .sectionTitle { display: flex; align-items: center; gap: 1rem; }
 .sectionTitle::after {
   content: '';
@@ -132,7 +133,7 @@
 }
 .projectYear { font-variant-numeric: tabular-nums; }
 .ask {
-  margin-block: clamp(2.5rem, 6vw, 5rem);
+  margin-top: clamp(1.5rem, 4vw, 3rem);
 }
 .askLink {
   display: flex;
@@ -141,8 +142,8 @@
   gap: 1rem 2rem;
   padding-block: clamp(.75rem, 2.5vw, 2rem);
 }
-.ask h2 { transition: color .15s; }
-.askLink:is(:hover, :focus-visible) h2 {
+.ask h1 { transition: color .15s; }
+.askLink:is(:hover, :focus-visible) h1 {
   color: var(--color-accent);
 }
 .askAction {
@@ -158,6 +159,7 @@
   transition: transform .2s;
 }
 .ask p { margin-top: .45rem; color: var(--color-muted); font-size: .92rem; }
+.ask p strong { color: var(--color-ink); }
 .askJun {
   position: relative;
   flex-shrink: 0;
