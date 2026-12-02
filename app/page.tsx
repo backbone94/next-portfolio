@@ -17,10 +17,27 @@ export default function PortfolioHome() {
   return (
     <div className={styles.home}>
       <JsonLd />
+      <section className={styles.ask} aria-labelledby="ask-title">
+        <Link href={ASK_PATH} aria-labelledby="ask-title" aria-describedby="ask-hook" className={styles.askLink}>
+          <div>
+            <h1 id="ask-title" className="font-bold">Jun에게 물어보기</h1>
+            <p id="ask-hook">
+              빌드 시간을 어떻게 <strong>20초에서 5초</strong>로 줄였을까요? Jun에게 프로젝트 뒷이야기를 물어보세요.
+            </p>
+            <span className={`${styles.askAction} font-bold`} aria-hidden="true">
+              질문하기 <span className={styles.actionArrow}>↗</span>
+            </span>
+          </div>
+          <span className={`${styles.askJun} ${robotStyles.artwork}`} aria-hidden="true">
+            <JunFace />
+          </span>
+        </Link>
+      </section>
+
       <section className={styles.hero} aria-labelledby="featured-title">
         <div className={styles.heroCopy}>
           <p className={`${styles.eyebrow} font-bold`}>대표 프로젝트</p>
-          <h1 id="featured-title" className={`${styles.heroTitle} font-bold`}>{leadProject.title}</h1>
+          <h2 id="featured-title" className={`${styles.heroTitle} font-bold`}>{leadProject.title}</h2>
           <div className={styles.actions}>
             <Link href={leadHref} className={styles.primaryLink}>
               <PixelSurface size={4} className={`${styles.primary} font-bold`}>
@@ -73,21 +90,6 @@ export default function PortfolioHome() {
             );
           })}
         </ul>
-      </section>
-
-      <section className={styles.ask} aria-labelledby="ask-title">
-        <Link href={ASK_PATH} aria-labelledby="ask-title" className={styles.askLink}>
-          <div>
-            <h2 id="ask-title" className="font-bold">Jun에게 물어보기</h2>
-            <p>프로젝트에서 맡은 일이나 기술을 선택한 이유를 물어보세요.</p>
-            <span className={`${styles.askAction} font-bold`} aria-hidden="true">
-              질문하기 <span className={styles.actionArrow}>↗</span>
-            </span>
-          </div>
-          <span className={`${styles.askJun} ${robotStyles.artwork}`} aria-hidden="true">
-            <JunFace />
-          </span>
-        </Link>
       </section>
     </div>
   );
