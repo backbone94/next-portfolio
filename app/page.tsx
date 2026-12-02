@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import AskHook from './components/AskHook';
+import AskPageLink from './components/AskPageLink';
 import JsonLd from './components/JsonLd';
-import JunFace from './components/JunFace';
+import JunTransitionFace from './components/JunTransitionFace';
 import PixelSurface from './components/PixelSurface';
 import robotStyles from './components/RobotGuide.module.css';
 import { getProject, projects } from './content/projects';
-import { ASK_PATH } from './content/site';
 import styles from './PortfolioHome.module.css';
 
 const leadProject = getProject('bgneye-jamsil') ?? projects[0];
@@ -15,23 +16,21 @@ export default function PortfolioHome() {
   const leadHref = `/projects/${leadProject.slug}`;
 
   return (
-    <div className={styles.home}>
+    <div className={styles.home} data-ask-home-screen>
       <JsonLd />
       <section className={styles.ask} aria-labelledby="ask-title">
-        <Link href={ASK_PATH} aria-labelledby="ask-title" aria-describedby="ask-hook" className={styles.askLink}>
+        <AskPageLink className={styles.askLink}>
           <div>
             <h1 id="ask-title" className="font-bold">Jun에게 물어보기</h1>
-            <p id="ask-hook">
-              빌드 시간을 어떻게 <strong>20초에서 5초</strong>로 줄였을까요? Jun에게 프로젝트 뒷이야기를 물어보세요.
-            </p>
+            <AskHook />
             <span className={`${styles.askAction} font-bold`} aria-hidden="true">
               질문하기 <span className={styles.actionArrow}>↗</span>
             </span>
           </div>
           <span className={`${styles.askJun} ${robotStyles.artwork}`} aria-hidden="true">
-            <JunFace />
+            <JunTransitionFace page="home" />
           </span>
-        </Link>
+        </AskPageLink>
       </section>
 
       <section className={styles.hero} aria-labelledby="featured-title">

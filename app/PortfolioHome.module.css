@@ -15,7 +15,7 @@
   grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
   align-items: center;
   gap: clamp(1.5rem, 6vw, 5rem);
-  padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 7vw, 6.5rem);
+  padding-block: clamp(5.75rem, 10vw, 9.5rem) clamp(3rem, 7vw, 6.5rem);
 }
 .heroCopy, .feature { min-width: 0; }
 .eyebrow {

@@ -195,6 +195,151 @@ body:has(> .cursor-pixels) {
   }
 }
 
+.jun-transition-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.jun-arrival-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.jun-arrival-frame:empty {
+  display: none;
+}
+
+.jun-arrival-frame canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-jun-page]:has(.jun-arrival-frame:not(:empty)) > :not(.jun-arrival-frame) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ask-transition-duration: 300ms;
+  }
+
+  :root[data-ask-transition] {
+    view-transition-name: none;
+  }
+
+  :root[data-ask-transition] [data-ask-home-screen] {
+    view-transition-name: ask-home-screen;
+  }
+
+  :root[data-ask-transition] body > header {
+    view-transition-name: ask-home-header;
+  }
+
+  :root[data-ask-transition='home'] [data-ask-chat-screen] {
+    view-transition-name: ask-chat-screen;
+  }
+
+  :root[data-ask-transition='ask'] .ask-entry-fade {
+    animation: guide-in var(--ask-transition-duration) ease-in-out both;
+  }
+
+  .ask-entry-composer {
+    animation: ask-composer-in var(--ask-transition-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  :root[data-ask-transition='ask'] .ask-entry-composer {
+    --ask-composer-offset: 0px;
+    animation-timing-function: ease-in-out;
+  }
+
+  ::view-transition-group(ask-home-screen),
+  ::view-transition-group(ask-home-header),
+  ::view-transition-group(ask-chat-screen) {
+    animation-duration: var(--ask-transition-duration);
+  }
+
+  ::view-transition-old(ask-home-screen),
+  ::view-transition-old(ask-home-header),
+  ::view-transition-old(ask-chat-screen) {
+    animation-name: ask-screen-out;
+    animation-timing-function: ease-in-out;
+  }
+
+  ::view-transition-new(ask-home-screen),
+  ::view-transition-new(ask-home-header) {
+    animation-name: guide-in;
+    animation-timing-function: ease-in-out;
+  }
+
+  .jun-transition-face {
+    view-transition-name: jun-face;
+  }
+
+  ::view-transition-group(jun-face) {
+    z-index: 1;
+    animation-duration: var(--ask-transition-duration);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.22, 1);
+  }
+
+  :root[data-jun-flight]::view-transition-group(jun-face) {
+    transform-origin: top left;
+    animation-name: jun-flight;
+    will-change: transform;
+  }
+
+  ::view-transition-old(jun-face) {
+    animation-name: jun-flight-old;
+    animation-timing-function: linear;
+  }
+
+  ::view-transition-new(jun-face) {
+    animation-name: jun-flight-new;
+    animation-timing-function: linear;
+  }
+
+  :root[data-jun-live-flight]::view-transition-old(jun-face) {
+    animation: none;
+    opacity: 0;
+  }
+
+  :root[data-jun-live-flight]::view-transition-new(jun-face) {
+    animation: none;
+    opacity: 1;
+    mix-blend-mode: normal;
+  }
+
+  @keyframes jun-flight {
+    from { transform: var(--jun-flight-from); }
+    to { transform: var(--jun-flight-to); }
+  }
+
+  @keyframes ask-screen-out {
+    to { opacity: 0; }
+  }
+
+  @keyframes ask-composer-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--ask-composer-offset, 12px));
+    }
+  }
+
+  @keyframes jun-flight-old {
+    0%, 72% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes jun-flight-new {
+    0%, 72% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+}
+
 /* 안내 로봇 화면의 문구가 바뀔 때. 글자 자리는 RobotGuide가 매 프레임 옮기므로 transform은 건드리지 않는다. */
 @keyframes guide-in {
   from {
