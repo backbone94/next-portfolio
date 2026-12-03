@@ -836,7 +836,7 @@ export default function AskBox({ initial, askOnLoad }: Props) {
   if (!started) {
     return (
       <section aria-label="Jun에게 묻기" data-ask-chat-screen className="mx-auto flex min-h-[100svh] max-w-intro flex-col px-5 pb-7 pt-4 lg:px-0">
-        <div className="ask-entry-fade flex items-center justify-between gap-3">
+        <div className="ask-entry-fade flex items-center justify-between gap-3" data-screen-ripple>
           <Link href="/" className="pixel-brand font-bold hover:text-accent">leejj.dev</Link>
           <ThemeToggle />
         </div>
@@ -845,7 +845,7 @@ export default function AskBox({ initial, askOnLoad }: Props) {
             <RobotGuide cue={guide} inputRef={inputRef} />
             <div className="ask-entry-composer mt-6">
               {composer}
-              <ul className="mx-auto mt-4 grid max-w-[30rem] grid-cols-2 gap-2" aria-label="질문 예시">
+              <ul className="mx-auto mt-4 grid max-w-[30rem] grid-cols-2 gap-2" aria-label="질문 예시" data-screen-ripple>
                 {STARTERS.map((q) => (
                   <li key={q} className="min-w-0">
                     <button type="button" onClick={() => ask(q)} className={`${chip} h-full w-full !text-center`}>
@@ -859,7 +859,7 @@ export default function AskBox({ initial, askOnLoad }: Props) {
           </div>
         </div>
         {/* 대표 프로젝트부터 둘러볼 수 있게 홈으로 연결한다. */}
-        <nav aria-label="질문 없이 둘러보기" className="ask-entry-fade flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm" {...guideHover}>
+        <nav aria-label="질문 없이 둘러보기" className="ask-entry-fade flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm" data-screen-ripple {...guideHover}>
           <Link href="/" className={textLink}>프로젝트 둘러보기 →</Link>
           {quickLinks}
         </nav>
@@ -870,7 +870,7 @@ export default function AskBox({ initial, askOnLoad }: Props) {
   return (
     <section className="mx-auto max-w-chat px-5 xl:px-0">
       {/* 대화 중에도 누구의 사이트인지, 이력서와 연락처가 어디인지 보이게 한다 */}
-      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm">
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm" data-screen-ripple>
         <Link href="/" className="pixel-brand font-bold transition-colors hover:text-accent">leejj.dev</Link>
         <div className="flex flex-wrap items-center gap-2 sm:gap-4" {...guideHover}>
           <button type="button" onClick={reset} className={textLink}>새 질문</button>
@@ -890,11 +890,11 @@ export default function AskBox({ initial, askOnLoad }: Props) {
         {entries.map(({ id, question, answer, instant, live }, i) => (
           // 마지막 대화는 화면 높이만큼 자리를 잡는다. 그래야 대화가 짧아도 새 질문이 화면 위쪽까지 올라온다.
           <li key={id} className={i === entries.length - 1 ? 'min-h-[calc(100svh-14rem)]' : undefined}>
-            <div ref={i === entries.length - 1 ? lastQuestion : undefined} className="flex scroll-mt-6 justify-end">
+            <div ref={i === entries.length - 1 ? lastQuestion : undefined} className="flex scroll-mt-6 justify-end" data-screen-ripple>
               <p className="max-w-[85%] border-2 border-border bg-surface-2 px-4 py-2.5 leading-relaxed">{question}</p>
             </div>
             {/* 답변마다 안내 로봇의 얼굴과 이름을 붙인다. */}
-            <div className="mt-5 flex gap-3">
+            <div className="mt-5 flex gap-3" data-screen-ripple>
               <RobotAvatar active={i === entries.length - 1} className="h-8 w-10 sm:h-9 sm:w-11" />
               <div className="min-w-0 flex-1">
                 <p className="font-bold mb-1.5 text-sm leading-8 sm:leading-9">{GUIDE_NAME}</p>

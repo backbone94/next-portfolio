@@ -7,7 +7,7 @@ const link = 'transition-colors hover:text-accent';
 export default function Footer() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-shell flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-muted md:px-8">
+      <div className="mx-auto flex max-w-shell flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-muted md:px-8" data-screen-ripple>
         <span className="flex flex-wrap gap-x-5">
           <CopyEmailButton className={link}>{CONTACT.email}</CopyEmailButton>
           <a href={CONTACT.github} target="_blank" rel="noreferrer" className={link}>
