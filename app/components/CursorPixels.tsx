@@ -37,6 +37,7 @@ function selectableTextTarget({ x, y }: Position, range: Range) {
 export default function CursorPixels() {
   const pathname = usePathname();
   const isPortfolioPage = pathname === '/' || pathname === '/ask' || pathname.startsWith('/projects/');
+  const backgroundPage = pathname === '/ask' ? '/' : pathname;
   const layerRef = useRef<HTMLCanvasElement>(null);
   const sparkRef = useRef<HTMLSpanElement>(null);
   const filtersRef = useRef<SVGDefsElement>(null);
@@ -279,7 +280,7 @@ export default function CursorPixels() {
       reducedMotion.removeEventListener('change', preferencesChanged);
       forcedColors.removeEventListener('change', preferencesChanged);
     };
-  }, [isPortfolioPage, pathname]);
+  }, [isPortfolioPage, backgroundPage]);
 
   if (!isPortfolioPage) return null;
   return (

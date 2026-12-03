@@ -594,7 +594,7 @@ function Composer({
   // 마우스가 있는 화면에서만 입력창에 바로 포커스를 준다. 터치 화면은 포커스가 가면 키보드가 저절로 올라와
   // 화면 절반을 가린다. 대화를 시작하면 입력창이 화면 아래로 옮겨 가며 새로 그려지므로 그때도 여기를 지난다.
   useEffect(() => {
-    if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus();
+    if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true });
   }, [inputRef]);
   return (
     <form
@@ -835,29 +835,31 @@ export default function AskBox({ initial, askOnLoad }: Props) {
 
   if (!started) {
     return (
-      <section aria-label="Jun에게 묻기" className="mx-auto flex min-h-[100svh] max-w-intro flex-col px-5 pb-7 pt-4 lg:px-0">
-        <div className="flex items-center justify-between gap-3" data-screen-ripple>
+      <section aria-label="Jun에게 묻기" data-ask-chat-screen className="mx-auto flex min-h-[100svh] max-w-intro flex-col px-5 pb-7 pt-4 lg:px-0">
+        <div className="ask-entry-fade flex items-center justify-between gap-3" data-screen-ripple>
           <Link href="/" className="pixel-brand font-bold hover:text-accent">leejj.dev</Link>
           <ThemeToggle />
         </div>
         <div className="flex flex-1 items-center justify-center py-8 sm:pb-16">
-          <div className="w-full max-w-[38rem] animate-rise">
-            <div data-screen-ripple><RobotGuide cue={guide} inputRef={inputRef} /></div>
-            <div className="mt-6">{composer}</div>
-            <ul className="mx-auto mt-4 grid max-w-[30rem] grid-cols-2 gap-2" aria-label="질문 예시" data-screen-ripple>
-              {STARTERS.map((q) => (
-                <li key={q} className="min-w-0">
-                  <button type="button" onClick={() => ask(q)} className={`${chip} h-full w-full !text-center`}>
-                    {q}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-center text-xs text-muted">{RECORD_NOTICE}</p>
+          <div className="w-full max-w-[38rem]">
+            <RobotGuide cue={guide} inputRef={inputRef} />
+            <div className="ask-entry-composer mt-6">
+              {composer}
+              <ul className="mx-auto mt-4 grid max-w-[30rem] grid-cols-2 gap-2" aria-label="질문 예시" data-screen-ripple>
+                {STARTERS.map((q) => (
+                  <li key={q} className="min-w-0">
+                    <button type="button" onClick={() => ask(q)} className={`${chip} h-full w-full !text-center`}>
+                      {q}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-center text-xs text-muted">{RECORD_NOTICE}</p>
+            </div>
           </div>
         </div>
         {/* 대표 프로젝트부터 둘러볼 수 있게 홈으로 연결한다. */}
-        <nav aria-label="질문 없이 둘러보기" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm" data-screen-ripple {...guideHover}>
+        <nav aria-label="질문 없이 둘러보기" className="ask-entry-fade flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm" data-screen-ripple {...guideHover}>
           <Link href="/" className={textLink}>프로젝트 둘러보기 →</Link>
           {quickLinks}
         </nav>
