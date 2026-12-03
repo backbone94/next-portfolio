@@ -5,7 +5,7 @@ import ThemeToggle from './ThemeToggle';
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b-2 border-border bg-bg">
-      <div className="mx-auto flex h-16 max-w-shell items-center justify-between gap-3 px-4 md:px-8" data-screen-ripple>
+      <div className="mx-auto flex h-16 max-w-shell items-center justify-between gap-3 px-4 md:px-8">
         <Link href="/" className="pixel-brand font-bold whitespace-nowrap text-[1.05rem] hover:text-accent sm:text-xl">
           leejj.dev
         </Link>
