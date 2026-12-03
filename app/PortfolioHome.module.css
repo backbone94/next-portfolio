@@ -158,8 +158,30 @@
   display: inline-block;
   transition: transform .2s;
 }
-.ask p { margin-top: .45rem; color: var(--color-muted); font-size: .92rem; }
-.ask p strong { color: var(--color-ink); }
+.askCopy {
+  display: grid;
+  overflow: hidden;
+  margin-top: .45rem;
+  color: var(--color-muted);
+  font-size: .92rem;
+}
+.askCopy strong { color: var(--color-ink); }
+.askQuestion {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.askQuestion:is([data-state='current'], [data-state='entering']) { visibility: visible; }
+
+@keyframes ask-question-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes ask-question-out {
+  from { visibility: visible; transform: translateY(0); }
+  to { visibility: hidden; transform: translateY(-100%); }
+}
+
 .askJun {
   position: relative;
   flex-shrink: 0;
@@ -169,6 +191,8 @@
   transition: transform .22s;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .askQuestion[data-state='entering'] { animation: ask-question-in .45s cubic-bezier(.25, .65, .3, 1) both; }
+  .askQuestion[data-state='leaving'] { animation: ask-question-out .45s cubic-bezier(.25, .65, .3, 1) both; }
   .primaryLink:active { transform: translate(2px, 2px); }
   :is(.primaryLink, .askLink):is(:hover, :focus-visible) .actionArrow { transform: translate(3px, -3px); }
   .featureLink:is(:hover, :focus-visible) {
