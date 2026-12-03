@@ -20,6 +20,10 @@ import styles from './RobotGuide.module.css';
 import { watchInputCaret } from './watchInputCaret';
 
 const NOD_DURATION = .95;
+const BLINK_DURATION = .19;
+const GLINT_DURATION = .33;
+const GLINT_GAP = .07;
+const GLINT_SEQUENCE_DURATION = 2 * GLINT_DURATION + GLINT_GAP;
 
 export default function RobotThree({
   greetingCount, inputRef,
@@ -85,9 +89,12 @@ export default function RobotThree({
     let elapsed = arrival?.elapsed ?? 0;
     let blinkAt = arrival?.blinkAt ?? 2.7;
     let blinkNumber = arrival?.blinkNumber ?? 0;
+    let glintAt = elapsed + MathUtils.randFloat(1.7, 3.1);
     let nodAge = arrival?.nodAge ?? NOD_DURATION;
     let lookX = arrival?.lookX ?? 0;
     let lookY = arrival?.lookY ?? 0;
+    let headLookX = arrival?.headLookX ?? 0;
+    let headLookY = arrival?.headLookY ?? 0;
     let aimX = lookX;
     let aimY = lookY;
     let pointer: { x: number; y: number } | undefined;
@@ -98,41 +105,63 @@ export default function RobotThree({
 
     function draw(delta: number, still: boolean, inFlight = false) {
       if (contextLost || (frozen && !inFlight)) return;
-      if (holdArrival) {
-        delta = 0;
-        still = false;
-      }
+      if (holdArrival) delta = 0;
       const time = still ? 0 : elapsed;
-      const settledResponse = caretAim ? 13 : 7;
+      const settledResponse = caretAim ? 20 : 15;
       const response = arrival
         ? MathUtils.lerp(3, settledResponse, MathUtils.clamp((elapsed - arrival.elapsed) / .24, 0, 1))
         : settledResponse;
-      lookX = still ? 0 : MathUtils.damp(lookX, caretAim?.x ?? aimX, response, delta);
-      lookY = still ? 0 : MathUtils.damp(lookY, caretAim?.y ?? aimY, response, delta);
+      const targetX = caretAim?.x ?? aimX;
+      const targetY = caretAim?.y ?? aimY;
+      lookX = still ? 0 : MathUtils.damp(lookX, targetX, response, delta);
+      lookY = still ? 0 : MathUtils.damp(lookY, targetY, response, delta);
+      headLookX = still ? 0 : MathUtils.damp(headLookX, targetX, response * .47, delta);
+      headLookY = still ? 0 : MathUtils.damp(headLookY, targetY, response * .47, delta);
 
       const blinkAge = time - blinkAt;
-      const blink = blinkAge >= 0 && blinkAge < .19
-        ? 1 - .91 * Math.sin(Math.PI * blinkAge / .19) ** 1.45
+      const blink = blinkAge >= 0 && blinkAge < BLINK_DURATION
+        ? 1 - .91 * Math.sin(Math.PI * blinkAge / BLINK_DURATION) ** 1.45
         : 1;
-      if (blinkAge >= .19) {
+      if (blinkAge >= BLINK_DURATION) {
         blinkNumber++;
         blinkAt = time + (blinkNumber % 3 === 0 ? 3.1 : 4.25 + (blinkNumber % 3) * .53);
       }
       const hover = Math.sin(time * 1.95);
       const nodPhase = nodAge / NOD_DURATION;
       const nod = still ? Number(showStillGreeting) * .55 : Math.sin(Math.PI * nodPhase) ** 2;
+      const leadX = lookX - headLookX;
+      const leadY = lookY - headLookY;
+      const lean = Math.min(1, Math.hypot(leadX, leadY));
+      const pullBack = MathUtils.smoothstep(Math.abs(headLookY), .35, 1) * .26;
       model.head.position.set(
-        Math.sin(time * 1.25) * .034 + lookX * .093,
-        hover * .074 + lookY * .050 - nod * .073,
-        0,
+        Math.sin(time * 1.25) * .034 + headLookX * .108,
+        hover * .074 + headLookY * .03 - nod * .073,
+        lean * .16 - pullBack,
       );
       model.head.rotation.set(
-        -.035 - lookY * .15 + nod * .25,
-        .045 + lookX * .36,
-        -.125 + lookX * .049 + hover * .017 - nod * .038,
+        MathUtils.clamp(-.035 - headLookY * .24 - leadY * .08 + Math.sin(time * 1.11) * .028 + nod * .25, -.33, .38),
+        MathUtils.clamp(.045 + headLookX * .54 + Math.sin(time * .84) * .055, -.60, .60),
+        MathUtils.clamp(-.125 + headLookX * .087 - leadX * .16 + hover * .017 - nod * .038, -.28, .12),
       );
       model.face.gaze.value.set(lookX * .059, lookY * .042 + nod * .025);
       model.face.lid.value = blink * (1 - nod * .39);
+
+      const canGlint = !still && !inFlight && !holdArrival && !motion.matches;
+      if (canGlint && glintAt < blinkAt + BLINK_DURATION && glintAt + GLINT_SEQUENCE_DURATION > blinkAt) {
+        glintAt = blinkAt + BLINK_DURATION;
+      }
+      const glintAge = elapsed - glintAt;
+      if (canGlint && glintAge >= GLINT_SEQUENCE_DURATION) glintAt = elapsed + MathUtils.randFloat(2.5, 4.8);
+      const secondGlintAt = GLINT_DURATION + GLINT_GAP;
+      const secondGlint = glintAge >= secondGlintAt;
+      const pulseAge = secondGlint ? glintAge - secondGlintAt : glintAge;
+      const progress = MathUtils.clamp(pulseAge / GLINT_DURATION, 0, 1);
+      const rise = MathUtils.smoothstep(progress, 0, .22);
+      const fall = 1 - MathUtils.smoothstep(progress, .22, 1);
+      model.face.eyeGlintProgress.value = progress;
+      model.face.eyeGlint.value = canGlint
+        ? rise * fall * (secondGlint ? .74 : 1) * model.face.lid.value
+        : 0;
 
       renderer.render(scene, camera);
       if (inFlight) return;
@@ -145,7 +174,11 @@ export default function RobotThree({
 
     function frame(now: number) {
       raf = 0;
-      if (!visible || document.hidden || motion.matches || contextLost || frozen) return;
+      if (!visible || document.hidden || contextLost || frozen) return;
+      if (motion.matches) {
+        draw(0, true);
+        return;
+      }
       const elapsedMs = lastFrame ? now - lastFrame : interval;
       if (elapsedMs >= interval - 1) {
         const delta = holdArrival ? 0 : Math.min(elapsedMs / 1000, .06);
@@ -164,6 +197,10 @@ export default function RobotThree({
       if (!visible || document.hidden || contextLost || frozen) return;
       if (motion.matches) draw(0, true);
       else raf = requestAnimationFrame(frame);
+    }
+
+    function getPose() {
+      return { elapsed, blinkAt, blinkNumber, nodAge, lookX, lookY, headLookX, headLookY };
     }
 
     const unregisterCapture = registerJunCapture(holder, () => {
@@ -191,7 +228,7 @@ export default function RobotThree({
       cancelAnimationFrame(raf);
       raf = 0;
       window.addEventListener('pointermove', rememberPointer, { passive: true });
-      const pose = { elapsed, blinkAt, blinkNumber, nodAge, lookX, lookY };
+      const pose = getPose();
       let flightRaf = 0;
       let flightEnded = false;
 
@@ -223,7 +260,7 @@ export default function RobotThree({
           cancelAnimationFrame(flightRaf);
           window.removeEventListener('pointermove', rememberPointer);
           if (canvas.parentElement && canvas.parentElement !== holder) {
-            if (copyFrame()) Object.assign(pose, { elapsed, blinkAt, blinkNumber, nodAge, lookX, lookY });
+            if (copyFrame()) Object.assign(pose, getPose());
             canvas.replaceWith(still);
           } else if (!disposed) {
             frozen = false;

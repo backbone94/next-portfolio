@@ -5,6 +5,8 @@ export type JunPose = {
   nodAge: number;
   lookX: number;
   lookY: number;
+  headLookX: number;
+  headLookY: number;
 };
 
 export type JunBounds = Pick<DOMRectReadOnly, 'left' | 'top' | 'width' | 'height'>;
