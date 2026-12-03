@@ -34,6 +34,8 @@ function turned(profile: number[][], segments = 40) {
 function makeFace() {
   const gaze = { value: new Vector2() };
   const lid = { value: 1 };
+  const eyeGlint = { value: 0 };
+  const eyeGlintProgress = { value: 0 };
   const glass = new MeshPhysicalMaterial({
     color: '#17253c', roughness: .42, metalness: .025, specularIntensity: .32,
     clearcoat: .12, clearcoatRoughness: .33, envMapIntensity: .26,
@@ -42,6 +44,8 @@ function makeFace() {
   glass.onBeforeCompile = shader => {
     shader.uniforms.junGaze = gaze;
     shader.uniforms.junLid = lid;
+    shader.uniforms.junEyeGlint = eyeGlint;
+    shader.uniforms.junEyeGlintProgress = eyeGlintProgress;
     shader.vertexShader = 'varying vec2 junFace;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\n junFace = position.xy;',
     );
@@ -49,6 +53,8 @@ function makeFace() {
       varying vec2 junFace;
       uniform vec2 junGaze;
       uniform float junLid;
+      uniform float junEyeGlint;
+      uniform float junEyeGlintProgress;
 
       float junBoxDistance(vec2 point, vec2 halfSize) {
         vec2 edge = abs(point) - halfSize;
@@ -61,8 +67,8 @@ function makeFace() {
       }
     ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
-      vec2 eyes = junFace - junGaze;
-      eyes = vec2(abs(eyes.x) - 0.394, eyes.y + 0.082);
+      vec2 eyePosition = junFace - junGaze;
+      vec2 eyes = vec2(abs(eyePosition.x) - 0.394, eyePosition.y + 0.082);
       float eyeEdge = min(
         junBoxDistance(eyes, vec2(0.143, 0.102 * junLid)),
         junBoxDistance(eyes, vec2(0.102, 0.143 * junLid))
@@ -75,13 +81,22 @@ function makeFace() {
 
       float eyesLit = junLedCoverage(eyeEdge);
       float mouthLit = junLedCoverage(mouthEdge);
-      float halo = 0.40 * exp(-36.0 * max(eyeEdge, 0.0))
-        + 0.20 * exp(-58.0 * max(mouthEdge, 0.0));
+      float eyeSurface = max(eyeEdge, 0.0);
+      float eyeHalo = exp(-36.0 * eyeSurface);
+      float halo = 0.40 * eyeHalo + 0.20 * exp(-58.0 * max(mouthEdge, 0.0));
+      vec2 reflectionCenter = mix(vec2(-0.095, 0.062), vec2(0.086, 0.012), junEyeGlintProgress);
+      vec2 reflectionOffset = vec2(sign(eyePosition.x) * eyes.x, eyes.y) - reflectionCenter;
+      reflectionOffset.x += 0.45 * reflectionOffset.y;
+      vec2 reflectionShape = reflectionOffset / vec2(0.084, 0.059);
+      float reflection = exp(-dot(reflectionShape, reflectionShape)) * eyesLit;
+      float glintHalo = exp(-20.0 * eyeSurface) - eyeHalo;
       totalEmissiveRadiance += vec3(0.002, 0.18, 1.15) * halo
-        + vec3(0.065, 1.55, 2.15) * (eyesLit + mouthLit);
+        + vec3(0.065, 1.55, 2.15) * (eyesLit + mouthLit)
+        + junEyeGlint * (vec3(0.23, 0.29, 0.34) * eyesLit + vec3(1.86, 1.45, 1.17) * reflection
+          + vec3(0.048, 0.37, 0.86) * glintHalo);
     `);
   };
-  return { glass, gaze, lid };
+  return { glass, gaze, lid, eyeGlint, eyeGlintProgress };
 }
 
 function helmet(front: Material, gasket: Material, pearl: Material) {
