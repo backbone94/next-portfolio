@@ -149,15 +149,6 @@ body:has(> .cursor-pixels) {
   display: none;
 }
 
-.screen-ripple-definitions {
-  position: absolute;
-  pointer-events: none;
-}
-
-[data-screen-ripple-active] {
-  filter: var(--screen-ripple-filter);
-}
-
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   body[data-portfolio-pointer] {
     --portfolio-text-cursor: url('/cursors/text-pixel.png') 7 10, text;

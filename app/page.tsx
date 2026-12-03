@@ -20,7 +20,7 @@ export default function PortfolioHome() {
       <JsonLd />
       <section className={styles.ask} aria-labelledby="ask-title">
         <AskPageLink className={styles.askLink}>
-          <div data-screen-ripple>
+          <div>
             <h1 id="ask-title" className="font-bold">Jun에게 물어보기</h1>
             <AskHook />
             <span className={`${styles.askAction} font-bold`} aria-hidden="true">
@@ -34,7 +34,7 @@ export default function PortfolioHome() {
       </section>
 
       <section className={styles.hero} aria-labelledby="featured-title">
-        <div className={styles.heroCopy} data-screen-ripple>
+        <div className={styles.heroCopy}>
           <p className={`${styles.eyebrow} font-bold`}>대표 프로젝트</p>
           <h2 id="featured-title" className={`${styles.heroTitle} font-bold`}>{leadProject.title}</h2>
           <div className={styles.actions}>
@@ -45,7 +45,7 @@ export default function PortfolioHome() {
             </Link>
           </div>
         </div>
-        <figure className={styles.feature} data-screen-ripple>
+        <figure className={styles.feature}>
           <Link href={leadHref} className={styles.featureLink} aria-label={`${leadProject.title} 상세 보기`}>
             <PixelSurface size={6} className={styles.featureImage}>
               {heroImage && <Image src={heroImage.src} alt={heroImage.alt} fill priority sizes="(max-width: 800px) 100vw, 62vw" />}
@@ -59,12 +59,12 @@ export default function PortfolioHome() {
       </section>
 
       <section id="projects" className={styles.projects} aria-labelledby="projects-title">
-        <h2 id="projects-title" className={`${styles.sectionTitle} font-bold`} data-screen-ripple>프로젝트 더 보기</h2>
+        <h2 id="projects-title" className={`${styles.sectionTitle} font-bold`}>프로젝트 더 보기</h2>
         <ul className={styles.projectGrid}>
           {projects.filter(project => project.slug !== leadProject.slug).map(project => {
             const thumbnail = project.media.find(({ type }) => type === 'image');
             return (
-              <li key={project.slug} data-screen-ripple>
+              <li key={project.slug}>
                 <Link href={`/projects/${project.slug}`} className={styles.project}>
                   <PixelSurface size={4} className={styles.thumb} aria-hidden="true">
                     {thumbnail && (
