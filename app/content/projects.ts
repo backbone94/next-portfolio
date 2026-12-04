@@ -84,8 +84,8 @@ export const projects: Project[] = [
     media: [
       {
         type: 'image',
-        src: '/images/security-news-nodejs-channel.webp',
-        alt: '공개용 뉴스봇 채널 예시. Nginx, Node.js, PHP 공지 세 개와 위아래로 일부 잘린 공지가 보입니다.',
+        src: '/images/security-news-nodejs-channel-previews.webp',
+        alt: '공개용 뉴스봇 채널 예시. Nginx, Node.js, PHP 공지와 위아래로 일부 잘린 공지가 각 링크의 미리보기 썸네일과 함께 보입니다.',
       },
       {
         type: 'image',
