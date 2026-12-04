@@ -92,6 +92,11 @@ export const projects: Project[] = [
         src: '/images/security-news-gnuboard-example.webp',
         alt: '뉴스봇의 그누보드 5.6.58 보안 공지를 공개 자료로 재현한 예시.',
       },
+      {
+        type: 'image',
+        src: '/images/security-news-gnuboard-thread-example.webp',
+        alt: '그누보드 공지 스레드 예시. 뉴스봇이 같은 버전의 가상 사이트 두 곳을 추리고, Claude 검토 스킬은 기능 사용 여부에 따라 우선 업데이트와 정기 업데이트를 안내합니다.',
+      },
     ],
     features: '보안 공지와 사고 기사 선별, 의존성 버전 대조, 매터모스트 알림, 게시 전 DM 미리보기, Claude 검토 스킬, 주간 뉴스 요약',
     stack: 'Python, Docker, GitHub API, Mattermost API, Claude Code',
