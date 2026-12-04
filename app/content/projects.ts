@@ -89,7 +89,7 @@ export const projects: Project[] = [
       },
       {
         type: 'image',
-        src: '/images/security-news-nodejs-thread.webp',
+        src: '/images/security-news-nodejs-review-reply.webp',
         alt: '공개용 Node.js 스레드 예시. 뉴스봇이 24.x 패치 버전 24.22.3을 안내하고, 이정준은 가상 레포 두 곳의 운영 버전을 확인해 업데이트가 필요한 곳과 이미 반영한 곳을 알립니다.',
       },
     ],
