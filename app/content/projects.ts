@@ -84,8 +84,8 @@ export const projects: Project[] = [
     media: [
       {
         type: 'image',
-        src: '/images/security-news-nodejs-feed.webp',
-        alt: '공개용 뉴스봇 채널 예시. 위쪽 Nginx 공지와 아래쪽 PHP 공지 사이에 Node.js 11월 11일 보안 업데이트가 보입니다.',
+        src: '/images/security-news-nodejs-channel.webp',
+        alt: '공개용 뉴스봇 채널 예시. Nginx, Node.js, PHP 공지 세 개와 위아래로 일부 잘린 공지가 보입니다.',
       },
       {
         type: 'image',
