@@ -76,7 +76,7 @@ export const projects: Project[] = [
     title: '사내 보안 공지 모니터링과 영향 검토',
     slug: 'security-news-review',
     aliases: ['보안 뉴스봇', '보안 공지 자동화', 'security-news-check'],
-    summary: '공개 보안 공지를 사내 프로젝트의 의존성 버전과 대조해 점검할 곳을 추렸습니다.',
+    summary: '보안 공지를 사내 패키지 버전과 대조해 점검할 프로젝트를 추리는 도구',
     highlight: '공지 수집부터 실제 영향 검토까지, 보안 공지 한 건을 처리하는 흐름을 만들었습니다.',
     role: '설계, 개발 및 배포',
     tags: ['실무', '보안', '자동화'],
