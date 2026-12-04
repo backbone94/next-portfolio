@@ -91,11 +91,9 @@ export default async function ProjectDetailPage({ params }: Props) {
         다른 사이트로 옮겨 온 느낌이 들지 않게 하려는 것이다.
       */}
           <section aria-labelledby="how">
-            <h2 id="how" className="font-bold border-b-2 border-dashed border-border pb-3 text-xl">
-              맡은 일과 결과
-            </h2>
+            <h2 id="how" className="sr-only">맡은 일과 결과</h2>
             <div
-              className="mt-5 max-w-prose leading-[1.75] text-text/90 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_h3]:mb-2 [&_h3]:mt-9 [&_h3]:text-[1.0625rem] [&_h3]:font-bold [&_h3]:leading-snug [&_h3]:text-text [&_p+p]:mt-4 [&_strong]:font-semibold [&_strong]:text-text"
+              className="max-w-prose leading-[1.75] text-text/90 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_h3]:mb-2 [&_h3]:mt-9 [&_h3]:text-[1.0625rem] [&_h3]:font-bold [&_h3]:leading-snug [&_h3]:text-text [&>h3:first-child]:mt-0 [&_p+p]:mt-4 [&_strong]:font-semibold [&_strong]:text-text"
               dangerouslySetInnerHTML={{ __html: project.description }}
             />
           </section>
