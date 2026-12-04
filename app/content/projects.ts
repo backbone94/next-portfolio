@@ -94,8 +94,8 @@ export const projects: Project[] = [
       },
       {
         type: 'image',
-        src: '/images/security-news-gnuboard-thread-example.webp',
-        alt: '그누보드 공지 스레드 예시. 뉴스봇이 같은 버전의 가상 사이트 두 곳을 추리고, Claude 검토 스킬은 기능 사용 여부에 따라 우선 업데이트와 정기 업데이트를 안내합니다.',
+        src: '/images/security-news-gnuboard-thread-dialog.webp',
+        alt: '공개용 그누보드 스레드 예시. 뉴스봇이 공지와 가상 레포 두 곳의 버전을 올리고, 개발팀이 검토 스킬로 기능을 확인해 우선 업데이트 한 곳과 정기 업데이트 한 곳을 답장합니다.',
       },
     ],
     features: '보안 공지와 사고 기사 선별, 의존성 버전 대조, 매터모스트 알림, 게시 전 DM 미리보기, Claude 검토 스킬, 주간 뉴스 요약',
