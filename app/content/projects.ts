@@ -76,27 +76,40 @@ export const projects: Project[] = [
     title: '사내 보안 공지 모니터링과 영향 검토',
     slug: 'security-news-review',
     aliases: ['보안 뉴스봇', '보안 공지 자동화', 'security-news-check'],
-    summary: '공개 보안 공지를 사내 프로젝트의 의존성 버전과 대조해 점검할 곳을 추렸습니다.',
-    highlight: '공지 수집부터 실제 영향 검토까지, 보안 공지 한 건을 처리하는 흐름을 만들었습니다.',
+    summary: '보안 공지를 사내 패키지 버전과 대조해 점검할 프로젝트를 추리는 도구',
+    highlight: '보안 공지를 개발팀이 먼저 확인하고 대응할 수 있도록 뉴스봇과 검토 스킬을 만들었습니다.',
     role: '설계, 개발 및 배포',
     tags: ['실무', '보안', '자동화'],
     featured: false,
     media: [
       {
         type: 'image',
-        src: '/images/security-news-review.webp',
-        alt: '공개 공지를 모아 의존성 버전을 대조하고 실제 영향을 검토하는 순서.',
+        src: '/images/security-news-nodejs-example.webp',
+        alt: '뉴스봇의 Node.js 보안 업데이트 공지를 공개 자료로 재현한 예시.',
+      },
+      {
+        type: 'image',
+        src: '/images/security-news-gnuboard-example.webp',
+        alt: '뉴스봇의 그누보드 5.6.58 보안 공지를 공개 자료로 재현한 예시.',
       },
     ],
-    features: '보안 공지 수집, 의존성 버전 대조, 매터모스트 알림, Claude 검토 스킬',
+    features: '보안 공지와 사고 기사 선별, 의존성 버전 대조, 매터모스트 알림, 게시 전 DM 미리보기, Claude 검토 스킬, 주간 뉴스 요약',
     stack: 'Python, Docker, GitHub API, Mattermost API, Claude Code',
     duration: '2026.12',
     teamSize: '1인 개발',
     contribution: '100% (뉴스봇 설계와 구현, 개발 서버 배포, Claude 스킬 제작)',
-    description: `<h3>점검할 프로젝트를 먼저 추렸습니다</h3>
-    <p>사내 프로젝트마다 쓰는 패키지와 버전이 다릅니다. 보안 공지가 올라오면 어느 프로젝트부터 봐야 할지 하나씩 확인해야 했습니다. KISA와 GitHub 등에서 공지를 모아 사내 저장소의 의존성 버전과 대조하고 점검할 프로젝트를 매터모스트로 보내는 봇을 만들었습니다. 중복되거나 철회된 공지는 걸러냈습니다. 봇은 개발 서버에 Docker로 배포했습니다.</p>
-    <h3>직접 검토한 순서를 스킬로 만들었습니다</h3>
-    <p>그누보드 보안 공지를 검토할 때는 설치 버전을 살피고 공지에 나온 기능을 실제로 쓰는지도 확인했습니다. 이때 확인한 순서를 Claude 스킬로 만들어 사내 마켓플레이스에 등록했습니다. 팀원은 봇이 알려 준 후보의 코드와 운영 설정을 확인해 업데이트가 필요한 곳과 순서를 정할 수 있습니다.</p>`,
+    description: `<h3>프로젝트를 시작한 이유</h3>
+    <p>엔진엑스(Nginx) <strong>취약점 소식을 우연히 보고</strong> 곧바로 버전을 올린 적이 있습니다. 그보다 앞서 PHP에 큰 보안 취약점이 나왔을 때는 마케터에게 처음 소식을 들었습니다. 공지가 이미 공개된 뒤였습니다.</p>
+    <p>보안 소식을 우연히 보거나 누군가 전해 줄 때까지 기다리다 보면 대응이 늦어질 수 있습니다. 운영을 맡은 <strong>개발팀이 공지를 먼저 확인</strong>하고 대응이 필요하면 고객사에 안내할 수 있어야 한다고 생각했습니다. 그래서 보안 공지를 모으고 우리 서비스에 해당하는지 확인하는 도구를 직접 만들었습니다.</p>
+    <h3>보안 공지와 사고 기사 선별</h3>
+    <p><a href="https://www.krcert.or.kr/kr/bbs/list.do?bbsId=B0000133&amp;menuNo=205020" target="_blank" rel="noopener noreferrer">KISA 보안공지</a>와 <a href="https://github.com/advisories" target="_blank" rel="noopener noreferrer">GitHub Advisory Database</a> 등에서 공지를 모아 <strong>사내 저장소의 의존성 버전과 대조</strong>합니다. 중복되거나 철회된 공지는 걸러내고 점검할 프로젝트를 매터모스트로 알립니다. 봇은 개발 서버에 Docker로 배포했습니다.</p>
+    <p>다른 회사나 기관의 보안 사고를 다룬 기사에는 <strong>우리 서비스에서 확인할 화면이나 기능</strong>을 한 줄로 덧붙입니다. 원문을 열기 전에 어떤 점을 살펴볼지 알 수 있게 했습니다. 일반 사고 기사는 구체적으로 확인할 곳이 있을 때 골라 올립니다. 병원이나 의료 서비스에서 일어난 사고는 고객사와 관련될 수 있어 따로 챙깁니다.</p>
+    <p>기사 선별 기준을 바꿀 때는 <strong>어떤 기사가 올라가고 어떤 기사가 왜 빠지는지</strong> DM으로 먼저 확인합니다. 같은 사고를 다룬 후속 기사와 점검 항목이 빠진 글을 어떻게 처리하는지도 미리보기에서 살폈습니다.</p>
+    <h3>실제 영향 검토</h3>
+    <p><a href="https://github.com/gnuboard/gnuboard5/releases/tag/v5.6.58" target="_blank" rel="noopener noreferrer">그누보드 보안 공지</a>를 검토할 때는 설치 버전을 먼저 봤습니다. <strong>공지에 나온 기능을 실제로 쓰는지도 확인했습니다.</strong> 이때 밟은 순서를 Claude 스킬로 만들어 사내 마켓플레이스에 등록했습니다. 팀원은 봇이 알려 준 후보의 코드와 운영 설정을 살펴 업데이트할 곳과 순서를 정할 수 있습니다.</p>
+    <p>한 보안 권고를 검토할 때는 봇이 추린 프로젝트의 코드와 운영 설정까지 확인했습니다. 공지에 나온 조건에 해당하는 곳이 없어 <strong>정기 업데이트 때 반영하면 된다고 팀에 알렸습니다.</strong></p>
+    <h3>주간 뉴스 요약</h3>
+    <p>채널에 올리지 않은 기사도 기록해 둡니다. 그중 <strong>여러 출처에서 공통으로 다룬 주제</strong>를 골라 매주 매터모스트 DM으로 보내도록 설정했습니다. 주간 요약 미리보기에는 기사를 주제별로 묶고 원문 링크를 함께 넣었습니다.</p>`,
   },
   {
     title: '더원서울안과 홈페이지 리뉴얼',
