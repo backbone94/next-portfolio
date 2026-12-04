@@ -84,13 +84,13 @@ export const projects: Project[] = [
     media: [
       {
         type: 'image',
-        src: '/images/security-news-nodejs-release-example.webp',
+        src: '/images/security-news-nodejs-notice.webp',
         alt: '뉴스봇의 Node.js 11월 11일 보안 업데이트 공지를 공개 자료로 재현한 예시.',
       },
       {
         type: 'image',
-        src: '/images/security-news-nodejs-thread-example.webp',
-        alt: '공개용 Node.js 스레드 예시. 뉴스봇이 24.x 패치 버전 24.22.3을 안내하고, 개발팀은 가상 레포 두 곳의 운영 버전을 확인해 업데이트가 필요한 곳과 이미 반영한 곳을 알립니다.',
+        src: '/images/security-news-nodejs-thread.webp',
+        alt: '공개용 Node.js 스레드 예시. 뉴스봇이 24.x 패치 버전 24.22.3을 안내하고, 이정준은 가상 레포 두 곳의 운영 버전을 확인해 업데이트가 필요한 곳과 이미 반영한 곳을 알립니다.',
       },
     ],
     features: '보안 공지와 사고 기사 선별, 의존성 버전 대조, 매터모스트 알림, 게시 전 DM 미리보기, Claude 검토 스킬, 주간 뉴스 요약',
