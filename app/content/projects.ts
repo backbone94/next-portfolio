@@ -84,18 +84,13 @@ export const projects: Project[] = [
     media: [
       {
         type: 'image',
-        src: '/images/security-news-nodejs-example.webp',
-        alt: '뉴스봇의 Node.js 보안 업데이트 공지를 공개 자료로 재현한 예시.',
+        src: '/images/security-news-nodejs-release-example.webp',
+        alt: '뉴스봇의 Node.js 11월 11일 보안 업데이트 공지를 공개 자료로 재현한 예시.',
       },
       {
         type: 'image',
-        src: '/images/security-news-gnuboard-example.webp',
-        alt: '뉴스봇의 그누보드 5.6.58 보안 공지를 공개 자료로 재현한 예시.',
-      },
-      {
-        type: 'image',
-        src: '/images/security-news-gnuboard-thread-dialog.webp',
-        alt: '공개용 그누보드 스레드 예시. 뉴스봇이 공지와 가상 레포 두 곳의 버전을 올리고, 개발팀이 검토 스킬로 기능을 확인해 우선 업데이트 한 곳과 정기 업데이트 한 곳을 답장합니다.',
+        src: '/images/security-news-nodejs-thread-example.webp',
+        alt: '공개용 Node.js 스레드 예시. 뉴스봇이 24.x 패치 버전 24.22.3을 안내하고, 개발팀은 가상 레포 두 곳의 운영 버전을 확인해 업데이트가 필요한 곳과 이미 반영한 곳을 알립니다.',
       },
     ],
     features: '보안 공지와 사고 기사 선별, 의존성 버전 대조, 매터모스트 알림, 게시 전 DM 미리보기, Claude 검토 스킬, 주간 뉴스 요약',
@@ -111,7 +106,8 @@ export const projects: Project[] = [
     <p>다른 회사나 기관의 보안 사고를 다룬 기사에는 <strong>우리 서비스에서 확인할 화면이나 기능</strong>을 한 줄로 덧붙입니다. 원문을 열기 전에 어떤 점을 살펴볼지 알 수 있게 했습니다. 일반 사고 기사는 구체적으로 확인할 곳이 있을 때 골라 올립니다. 병원이나 의료 서비스에서 일어난 사고는 고객사와 관련될 수 있어 따로 챙깁니다.</p>
     <p>기사 선별 기준을 바꿀 때는 <strong>어떤 기사가 올라가고 어떤 기사가 왜 빠지는지</strong> DM으로 먼저 확인합니다. 같은 사고를 다룬 후속 기사와 점검 항목이 빠진 글을 어떻게 처리하는지도 미리보기에서 살폈습니다.</p>
     <h3>실제 영향 검토</h3>
-    <p><a href="https://github.com/gnuboard/gnuboard5/releases/tag/v5.6.58" target="_blank" rel="noopener noreferrer">그누보드 보안 공지</a>를 검토할 때는 설치 버전을 먼저 봤습니다. <strong>공지에 나온 기능을 실제로 쓰는지도 확인했습니다.</strong> 이때 밟은 순서를 Claude 스킬로 만들어 사내 마켓플레이스에 등록했습니다. 팀원은 봇이 알려 준 후보의 코드와 운영 설정을 살펴 업데이트할 곳과 순서를 정할 수 있습니다.</p>
+    <p>보안 공지를 검토할 때는 <strong>운영 중인 버전</strong>부터 확인합니다. 공지에 나온 기능을 실제로 쓰는지도 살핍니다. 이 순서로 Claude 스킬을 만들어 사내 마켓플레이스에 등록했습니다. 팀원은 봇이 알려 준 후보의 코드와 운영 설정을 살펴 업데이트할 곳과 순서를 정할 수 있습니다.</p>
+    <p>갤러리의 <a href="https://nodejs.org/en/blog/vulnerability/november-2026-security-releases/" target="_blank" rel="noopener noreferrer">Node.js 보안 업데이트</a>는 공개 공지와 가상 레포로 검토 과정을 보여 주는 예시입니다. 실행 중인 Node.js 버전을 패치 버전과 비교해 업데이트가 필요한 곳과 이미 반영한 곳을 구분합니다.</p>
     <p>한 보안 권고를 검토할 때는 봇이 추린 프로젝트의 코드와 운영 설정까지 확인했습니다. 공지에 나온 조건에 해당하는 곳이 없어 <strong>정기 업데이트 때 반영하면 된다고 팀에 알렸습니다.</strong></p>
     <h3>주간 뉴스 요약</h3>
     <p>채널에 올리지 않은 기사도 기록해 둡니다. 그중 <strong>여러 출처에서 공통으로 다룬 주제</strong>를 골라 매주 매터모스트 DM으로 보내도록 설정했습니다. 주간 요약 미리보기에는 기사를 주제별로 묶고 원문 링크를 함께 넣었습니다.</p>`,
