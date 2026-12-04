@@ -84,8 +84,8 @@ export const projects: Project[] = [
     media: [
       {
         type: 'image',
-        src: '/images/security-news-nodejs-notice.webp',
-        alt: '뉴스봇의 Node.js 11월 11일 보안 업데이트 공지를 공개 자료로 재현한 예시.',
+        src: '/images/security-news-nodejs-official-preview.webp',
+        alt: 'Node.js 11월 11일 보안 업데이트 공지를 뉴스봇 알림으로 재현한 예시. 오른쪽에 공식 공유 이미지가 보입니다.',
       },
       {
         type: 'image',
