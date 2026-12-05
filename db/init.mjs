@@ -1,4 +1,4 @@
-// 방문과 질문 통계에 필요한 표를 만든다. ip_asn의 내용은 db/load-asn.mjs가 채운다.
+// 방문, 질문 통계와 프로젝트 설명에 필요한 표를 만든다. ip_asn은 db/load-asn.mjs가 채운다.
 // 실행: node --env-file=.env.local db/init.mjs
 import { neon } from '@neondatabase/serverless';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ if (!url) {
 }
 
 const sql = neon(url);
-for (const file of ['ask_log.sql', 'visit_log.sql', 'ip_asn.sql', 'visit_tracking.sql', 'visit_location.sql', 'visit_behavior.sql']) {
+for (const file of ['ask_log.sql', 'visit_log.sql', 'ip_asn.sql', 'visit_tracking.sql', 'visit_location.sql', 'visit_behavior.sql', 'project_description.sql']) {
   const statements = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8')
     .replace(/--.*$/gm, '')
     .split(';')

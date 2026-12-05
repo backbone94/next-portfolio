@@ -3,9 +3,11 @@ import Link from 'next/link';
 import { PROJECT_QUESTIONS } from '../../content/projectQuestions';
 import { notFound } from 'next/navigation';
 import ProjectAsk from '../../components/ProjectAsk';
+import ProjectDescription from '../../components/ProjectDescription';
 import ProjectFacts from '../../components/ProjectFacts';
 import ProjectMedia from '../../components/ProjectMedia';
 import { getProject, projects } from '../../content/projects';
+import { getPublishedProjectDescriptions } from '../../lib/project-descriptions';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -43,6 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectDetailPage({ params }: Props) {
   const project = getProject((await params).slug);
   if (!project) notFound();
+  const description = (await getPublishedProjectDescriptions()).get(project.slug) ?? project.description;
 
   const [type] = project.tags;
 
@@ -92,10 +95,7 @@ export default async function ProjectDetailPage({ params }: Props) {
       */}
           <section aria-labelledby="how">
             <h2 id="how" className="sr-only">맡은 일과 결과</h2>
-            <div
-              className="max-w-prose leading-[1.75] text-text/90 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_h3]:mb-2 [&_h3]:mt-9 [&_h3]:text-[1.0625rem] [&_h3]:font-bold [&_h3]:leading-snug [&_h3]:text-text [&>h3:first-child]:mt-0 [&_p+p]:mt-4 [&_strong]:font-semibold [&_strong]:text-text"
-              dangerouslySetInnerHTML={{ __html: project.description }}
-            />
+            <ProjectDescription html={description} />
           </section>
         </div>
 
