@@ -1,6 +1,7 @@
 import { certifications, education, experiences } from '@/app/content/career';
 import { projects, summaryPhrase } from '@/app/content/projects';
 import { ASK, CONTACT, PROFILE, RESUME_URL, askHref } from '@/app/content/site';
+import { getPublishedProjectDescriptions } from '../project-descriptions';
 
 /**
  * Claude에 건네는 근거 문서. 사이트에 이미 있는 데이터에서만 만든다.
@@ -54,7 +55,7 @@ const experienceDocs: KnowledgeDoc[] = experiences.map((job) => ({
   ],
 }));
 
-const projectDocs: KnowledgeDoc[] = projects.map((project) => ({
+const projectDocs = (descriptions: Map<string, string>): KnowledgeDoc[] => projects.map((project) => ({
   title: `${project.title} 프로젝트`,
   href: `/projects/${project.slug}`,
   blocks: [
@@ -69,9 +70,11 @@ const projectDocs: KnowledgeDoc[] = projects.map((project) => ({
         : `정준 님이 맡은 역할은 ${project.role}입니다.`,
     ].filter(Boolean).join(' '),
     `주요 기능은 ${project.features}입니다. 사용한 기술은 ${project.stack}입니다.`,
-    ...htmlToSections(project.description),
+    ...htmlToSections(descriptions.get(project.slug) ?? project.description),
   ],
 }));
 
 /** 순서가 바뀌면 프롬프트 캐시가 깨진다. 항상 같은 순서로 낸다. */
-export const KNOWLEDGE: KnowledgeDoc[] = [profileDoc, ...experienceDocs, ...projectDocs];
+export async function getKnowledge(): Promise<KnowledgeDoc[]> {
+  return [profileDoc, ...experienceDocs, ...projectDocs(await getPublishedProjectDescriptions())];
+}

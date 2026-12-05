@@ -1,6 +1,4 @@
-import type { NextRequest } from 'next/server';
-
-export function isAdminAuthorized(request: NextRequest, password: string) {
+export function isAdminAuthorized(request: { headers: Pick<Headers, 'get'> }, password: string) {
   const header = request.headers.get('authorization');
   if (!header?.startsWith('Basic ')) return false;
   let decoded: string;
