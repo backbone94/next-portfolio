@@ -113,6 +113,34 @@ export const projects: Project[] = [
     <p>채널에 올리지 않은 기사도 기록해 둡니다. 그중 <strong>여러 출처에서 공통으로 다룬 주제</strong>를 골라 매주 매터모스트 DM으로 보내도록 설정했습니다. 주간 요약 미리보기에는 기사를 주제별로 묶고 원문 링크를 함께 넣었습니다.</p>`,
   },
   {
+    title: '고객사 웹사이트 보안 점검과 운영 반영',
+    slug: 'customer-website-security-review',
+    aliases: ['고객사 보안 점검', '웹사이트 보안 점검', '보안 점검 스킬'],
+    summary: 'Claude 스킬로 고객사 웹사이트를 점검하고 조치 사항을 운영에 반영합니다.',
+    highlight: 'Gitleaks, npm audit, Semgrep을 한 번에 실행하는 Claude 스킬을 만들고 고객사 웹사이트에 적용했습니다.',
+    role: 'Claude 스킬 제작, 점검 결과 검토, 운영 반영',
+    tags: ['실무', '보안', '자동화'],
+    featured: false,
+    media: [
+      {
+        type: 'image',
+        src: '/images/customer-website-security-review/workflow.png',
+        alt: 'Claude 스킬로 Gitleaks, npm audit, Semgrep을 실행하고 결과를 검토해 조치 사항을 운영에 반영하는 흐름',
+      },
+    ],
+    features: '비밀값 노출 검사, npm 의존성 검사, 코드 정적 분석',
+    stack: 'Claude Code, Gitleaks, npm audit, Semgrep',
+    duration: '2026.11–현재',
+    teamSize: '',
+    contribution: '',
+    description: `<h3>점검 도구를 Claude 스킬로 묶기</h3>
+    <p>Gitleaks로 Git 이력의 비밀값 노출을 점검하고, npm audit으로 의존성의 알려진 취약점을 확인합니다. Semgrep으로는 코드에서 보안 문제가 될 수 있는 패턴을 찾습니다. 세 도구를 Claude 스킬에 묶어 저장소마다 같은 절차로 점검할 수 있게 했습니다.</p>
+    <h3>결과를 검토하고 운영에 반영하기</h3>
+    <p>점검 결과를 코드와 운영 설정에 대조해 수정할 항목을 골랐습니다. 바로 수정할 수 있는 항목은 배포하고, 서비스 정책이나 사용 흐름을 먼저 정해야 하는 항목은 이유를 점검 기록에 남겼습니다.</p>
+    <h3>진행 현황</h3>
+    <p>2026년 12월 5일 기준으로 <strong>고객사 웹사이트 3곳의 점검을 마쳤습니다.</strong> 총 54개 항목을 검토하고 39건을 조치해 운영에 반영했습니다. 나머지 프로젝트는 순차적으로 점검하고 있습니다.</p>`,
+  },
+  {
     title: '더원서울안과 홈페이지 리뉴얼',
     slug: 'the1seoul',
     summary: 'SEO 강화를 위한 리뉴얼 프로젝트',
