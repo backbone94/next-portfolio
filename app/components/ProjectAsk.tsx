@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { ASK_PATH, RECORD_NOTICE } from '../content/site';
+import type { DetailFields } from '../content/projectDetailCopy';
+import { ASK_PATH } from '../content/site';
 import type { AskAnswer } from '../lib/ask/types';
 import { Answer, Thinking, chip, readStream } from './AskBox';
+import type { EditProjectText } from './ProjectDetailView';
 
 /**
  * 상세 페이지 옆 칸의 작은 대화창. 본문을 읽다가 그 자리에서 이 프로젝트를 물어본다.
@@ -29,7 +31,9 @@ const FAILED: AskAnswer = {
   follow: [],
 };
 
-export default function ProjectAsk({ slug, title, topics }: { slug: string; title: string; topics: readonly string[] }) {
+type AskCopy = Pick<DetailFields, 'askTitle' | 'askIntro' | 'askLinkLabel' | 'askPlaceholder' | 'askNotice'>;
+
+export default function ProjectAsk({ slug, title, topics, copy, editText }: { slug: string; title: string; topics: readonly string[]; copy: AskCopy; editText?: EditProjectText }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLOListElement>(null);
@@ -109,8 +113,9 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
     ask(value);
   }
 
-  const starters = [...topics, '맡은 역할은?', '결과는 어땠어요?'];
-  if (!topics.length) starters.unshift('가장 어려웠던 점은?');
+  const [intro, ...afterLink] = copy.askIntro.split('{link}');
+  const outro = afterLink.join('{link}');
+  const Composer = editText ? 'div' : 'form';
 
   return (
     <section
@@ -119,7 +124,7 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
       className="pixel-panel flex max-h-[min(37.5rem,calc(100svh-8rem))] flex-col"
     >
       <h2 id={`${inputId}-title`} className="font-bold px-5 pt-5 text-[0.9375rem]">
-        Jun에게 프로젝트 질문하기
+        {editText ? editText('askTitle', copy.askTitle) : copy.askTitle}
       </h2>
 
       <p aria-live="polite" className="sr-only">
@@ -130,18 +135,27 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
         <div className="px-5 pt-2">
           {/* 이 칸이 답하는 범위를 처음부터 알린다. 다른 질문은 전체 대화(/ask)에서 받는다. */}
           <p className="text-sm leading-relaxed text-muted">
-            아래에서 질문을 고르거나 직접 입력할 수 있어요. 경력과 다른 프로젝트는{' '}
-            <a href={ASK_PATH} className="underline underline-offset-4 transition-colors hover:text-accent">전체 대화</a>
-            에서 물어보세요.
+            {editText ? editText('askIntro', intro) : intro}
+            {afterLink.length > 0 && (editText ? (
+              <span className="underline underline-offset-4"> {editText('askLinkLabel', copy.askLinkLabel)} </span>
+            ) : (
+              <a href={ASK_PATH} className="underline underline-offset-4 transition-colors hover:text-accent">
+                {copy.askLinkLabel}
+              </a>
+            ))}
+            {editText && outro ? editText('askIntro', outro) : outro}
           </p>
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="질문 예시">
-            {starters.map((q) => (
+            {topics.map((q) => (
               <li key={q}>
-                <button type="button" onClick={() => ask(q)} className={chip}>
-                  {q}
-                </button>
+                {editText ? (
+                  <span className={chip}>{editText('askQuestions', q)}</span>
+                ) : (
+                  <button type="button" onClick={() => ask(q)} className={chip}>{q}</button>
+                )}
               </li>
             ))}
+            {editText && !topics.length && <li>{editText('askQuestions', '')}</li>}
           </ul>
         </div>
       ) : (
@@ -173,26 +187,30 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
         </ol>
       )}
 
-      <form
-        onSubmit={onSubmit}
+      <Composer
+        onSubmit={editText ? undefined : onSubmit}
         className="m-3 mt-4 flex items-center gap-2 border-2 border-border bg-bg py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-accent"
       >
-        <label htmlFor={inputId} className="sr-only">
-          {title}에 대해 질문하기
-        </label>
-        <input
-          ref={inputRef}
-          id={inputId}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="이 프로젝트에서 궁금한 점을 적어 주세요"
-          maxLength={200}
-          autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent py-1.5 text-[0.9375rem] placeholder:text-muted/80 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
-        />
+        {editText ? (
+          <span className="min-w-0 flex-1 py-1.5 text-[0.9375rem] text-muted/80">{editText('askPlaceholder', copy.askPlaceholder)}</span>
+        ) : (
+          <>
+            <label htmlFor={inputId} className="sr-only">{title}에 대해 질문하기</label>
+            <input
+              ref={inputRef}
+              id={inputId}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={copy.askPlaceholder}
+              maxLength={200}
+              autoComplete="off"
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-[0.9375rem] placeholder:text-muted/80 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            />
+          </>
+        )}
         <button
-          type="submit"
-          disabled={pending || !value.trim()}
+          type={editText ? 'button' : 'submit'}
+          disabled={Boolean(editText) || pending || !value.trim()}
           aria-label="물어보기"
           className="grid h-8 w-8 shrink-0 place-items-center bg-accent text-accent-ink transition-opacity hover:opacity-85 disabled:bg-surface-2 disabled:text-muted disabled:opacity-100"
         >
@@ -200,8 +218,12 @@ export default function ProjectAsk({ slug, title, topics }: { slug: string; titl
             <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-      </form>
-      <p className="mx-4 -mt-1 mb-3 text-xs text-muted">{RECORD_NOTICE}</p>
+      </Composer>
+      {(copy.askNotice || editText) && (
+        <p className="mx-4 -mt-1 mb-3 text-xs text-muted">
+          {editText ? editText('askNotice', copy.askNotice) : copy.askNotice}
+        </p>
+      )}
     </section>
   );
 }
