@@ -84,13 +84,13 @@ export const projects: Project[] = [
     media: [
       {
         type: 'image',
-        src: '/images/security-news-nodejs-official-preview.webp',
-        alt: 'Node.js 11월 11일 보안 업데이트 공지를 뉴스봇 알림으로 재현한 예시. 오른쪽에 공식 공유 이미지가 보입니다.',
+        src: '/images/security-news-nodejs-thread-7ac11110.webp',
+        alt: 'Node.js 보안 업데이트 공지와 공식 링크 미리보기 아래에 답글 두 개가 이어집니다. 뉴스봇은 demo-api에 24.22.3 패치가 필요하고 demo-docs에는 이미 패치가 적용됐다고 안내합니다. 이정준 과장은 두 서비스의 버전을 확인한 뒤 demo-api에 24.22.3 패치를 적용하자고 권고합니다.',
       },
       {
         type: 'image',
-        src: '/images/security-news-nodejs-review-reply.webp',
-        alt: '공개용 Node.js 스레드 예시. 뉴스봇이 24.x 패치 버전 24.22.3을 안내하고, 이정준은 가상 레포 두 곳의 운영 버전을 확인해 업데이트가 필요한 곳과 이미 반영한 곳을 알립니다.',
+        src: '/images/security-news-spring-thread-2a651622.webp',
+        alt: 'Spring 제품 보안 업데이트 권고의 공개용 검토 예시입니다. 뉴스봇은 Spring Boot 4.1.2를 쓰는 가상 서비스 demo-web과 demo-crm을 찾습니다. 이정준 과장은 두 곳 모두 공지의 적용 조건에 해당하지 않아 다음 정기 업데이트 때 4.1.3 이상을 적용하라고 권고합니다.',
       },
     ],
     features: '보안 공지와 사고 기사 선별, 의존성 버전 대조, 매터모스트 알림, 게시 전 DM 미리보기, Claude 검토 스킬, 주간 뉴스 요약',
@@ -99,7 +99,7 @@ export const projects: Project[] = [
     teamSize: '1인 개발',
     contribution: '100% (뉴스봇 설계와 구현, 개발 서버 배포, Claude 스킬 제작)',
     description: `<h3>프로젝트를 시작한 이유</h3>
-    <p>엔진엑스(Nginx) <strong>취약점 소식을 우연히 보고</strong> 곧바로 버전을 올린 적이 있습니다. 그보다 앞서 PHP에 큰 보안 취약점이 나왔을 때는 마케터에게 처음 소식을 들었습니다. 공지가 이미 공개된 뒤였습니다.</p>
+    <p>2026년 11월 18일에 공개된 <strong><a href="https://github.com/nginx/nginx/releases/tag/release-1.30.7" target="_blank" rel="noopener noreferrer">엔진엑스(Nginx) 취약점</a> 소식을 우연히 보고</strong> 곧바로 버전을 올린 적이 있습니다. 그보다 앞서 <a href="https://krcert.or.kr/kr/bbs/view.do?bbsId=B0000133&amp;menuNo=205020&amp;nttId=72227&amp;pageIndex=1" target="_blank" rel="noopener noreferrer">PHP에 큰 보안 취약점</a>이 나왔을 때는 공지를 제때 확인하지 못해 와커스 마케팅팀 동료에게서 뒤늦게 소식을 들었습니다.</p>
     <p>보안 소식을 우연히 보거나 누군가 전해 줄 때까지 기다리다 보면 대응이 늦어질 수 있습니다. 운영을 맡은 <strong>개발팀이 공지를 먼저 확인</strong>하고 대응이 필요하면 고객사에 안내할 수 있어야 한다고 생각했습니다. 그래서 보안 공지를 모으고 우리 서비스에 해당하는지 확인하는 도구를 직접 만들었습니다.</p>
     <h3>보안 공지와 사고 기사 선별</h3>
     <p><a href="https://www.krcert.or.kr/kr/bbs/list.do?bbsId=B0000133&amp;menuNo=205020" target="_blank" rel="noopener noreferrer">KISA 보안공지</a>와 <a href="https://github.com/advisories" target="_blank" rel="noopener noreferrer">GitHub Advisory Database</a> 등에서 공지를 모아 <strong>사내 저장소의 의존성 버전과 대조</strong>합니다. 중복되거나 철회된 공지는 걸러내고 점검할 프로젝트를 매터모스트로 알립니다. 봇은 개발 서버에 Docker로 배포했습니다.</p>
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     <h3>실제 영향 검토</h3>
     <p>보안 공지를 검토할 때는 <strong>운영 중인 버전</strong>부터 확인합니다. 공지에 나온 기능을 실제로 쓰는지도 살핍니다. 이 순서로 Claude 스킬을 만들어 사내 마켓플레이스에 등록했습니다. 팀원은 봇이 알려 준 후보의 코드와 운영 설정을 살펴 업데이트할 곳과 순서를 정할 수 있습니다.</p>
     <p>갤러리의 <a href="https://nodejs.org/en/blog/vulnerability/november-2026-security-releases/" target="_blank" rel="noopener noreferrer">Node.js 보안 업데이트</a>는 공개 공지와 가상 레포로 검토 과정을 보여 주는 예시입니다. 실행 중인 Node.js 버전을 패치 버전과 비교해 업데이트가 필요한 곳과 이미 반영한 곳을 구분합니다.</p>
-    <p>한 보안 권고를 검토할 때는 봇이 추린 프로젝트의 코드와 운영 설정까지 확인했습니다. 공지에 나온 조건에 해당하는 곳이 없어 <strong>정기 업데이트 때 반영하면 된다고 팀에 알렸습니다.</strong></p>
+    <p><a href="https://boho.or.kr/kr/bbs/view.do?bbsId=B0000133&amp;menuNo=205020&amp;nttId=73298" target="_blank" rel="noopener noreferrer">Spring 보안 권고</a>를 검토할 때는 봇이 추린 후보의 보안 설정과 배포 환경, Spring LDAP 사용 여부를 확인했습니다. 공지에 나온 조건에 해당하는 곳이 없어 <strong>다음 정기 업데이트 때 반영하자고 팀에 알렸습니다.</strong></p>
     <h3>주간 뉴스 요약</h3>
     <p>채널에 올리지 않은 기사도 기록해 둡니다. 그중 <strong>여러 출처에서 공통으로 다룬 주제</strong>를 골라 매주 매터모스트 DM으로 보내도록 설정했습니다. 주간 요약 미리보기에는 기사를 주제별로 묶고 원문 링크를 함께 넣었습니다.</p>`,
   },

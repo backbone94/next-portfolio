@@ -1,10 +1,20 @@
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .arrow:global(.swiper-button-prev),
 .arrow:global(.swiper-button-next) {
   --swiper-navigation-size: 18px;
 
+  position: static;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
-  margin-top: -22px;
+  margin: 0;
   border: 2px solid rgb(var(--border));
   background-color: rgb(var(--bg));
   color: rgb(var(--accent));
@@ -21,7 +31,8 @@
   background-color: rgb(var(--surface));
 }
 
-.arrow:focus-visible {
+.arrow:focus-visible,
+.pagination :global(.swiper-pagination-bullet):focus-visible {
   outline: 2px solid rgb(var(--accent));
   outline-offset: 2px;
   box-shadow: 0 0 0 2px rgb(var(--surface));
@@ -30,5 +41,40 @@
 .arrow:global(.swiper-button-disabled):disabled {
   background-color: rgb(var(--surface-2));
   color: rgb(var(--muted));
+  opacity: 1;
+}
+
+.controls .pagination:global(.swiper-pagination) {
+  --swiper-pagination-bullet-horizontal-gap: 0px;
+
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+}
+
+.pagination :global(.swiper-pagination-bullet) {
+  display: grid;
+  width: 28px;
+  height: 44px;
+  place-items: center;
+  border-radius: 4px;
+  background: none;
+  opacity: 1;
+}
+
+.pagination :global(.swiper-pagination-bullet)::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--swiper-pagination-bullet-inactive-color);
+  opacity: 0.45;
+  content: '';
+}
+
+.pagination :global(.swiper-pagination-bullet-active)::before {
+  background: var(--swiper-pagination-color);
   opacity: 1;
 }
