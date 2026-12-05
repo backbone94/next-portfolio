@@ -34,7 +34,7 @@ export default async function AdminPage() {
         이 화면에는 사람의 방문으로 판단한 기록만 표시됩니다. 봇 방문은 데이터베이스에서 확인할 수 있습니다.
       </p>
       <Link href="/admin/projects" className="pixel-button mt-6 inline-flex px-3 py-2 text-sm font-bold text-accent">
-        프로젝트 설명 편집 →
+        프로젝트 상세 페이지 편집 →
       </Link>
       {stats ? <Dashboard stats={stats} sessions={sessions} /> : <p className="mt-12 text-muted">DATABASE_URL이 없어 기록을 읽을 수 없습니다.</p>}
     </div>

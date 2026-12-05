@@ -1,5 +1,6 @@
 import { certifications, education, experiences } from '@/app/content/career';
-import { projects, summaryPhrase } from '@/app/content/projects';
+import { resolveProjectDetail } from '@/app/content/projectDetailCopy';
+import { projects, summaryPhrase, type Project } from '@/app/content/projects';
 import { ASK, CONTACT, PROFILE, RESUME_URL, askHref } from '@/app/content/site';
 import { getPublishedProjectDescriptions } from '../project-descriptions';
 
@@ -55,7 +56,7 @@ const experienceDocs: KnowledgeDoc[] = experiences.map((job) => ({
   ],
 }));
 
-const projectDocs = (descriptions: Map<string, string>): KnowledgeDoc[] => projects.map((project) => ({
+const projectDoc = (project: Project): KnowledgeDoc => ({
   title: `${project.title} 프로젝트`,
   href: `/projects/${project.slug}`,
   blocks: [
@@ -70,11 +71,13 @@ const projectDocs = (descriptions: Map<string, string>): KnowledgeDoc[] => proje
         : `정준 님이 맡은 역할은 ${project.role}입니다.`,
     ].filter(Boolean).join(' '),
     `주요 기능은 ${project.features}입니다. 사용한 기술은 ${project.stack}입니다.`,
-    ...htmlToSections(descriptions.get(project.slug) ?? project.description),
+    ...htmlToSections(project.description),
   ],
-}));
+});
 
 /** 순서가 바뀌면 프롬프트 캐시가 깨진다. 항상 같은 순서로 낸다. */
 export async function getKnowledge(): Promise<KnowledgeDoc[]> {
-  return [profileDoc, ...experienceDocs, ...projectDocs(await getPublishedProjectDescriptions())];
+  const descriptions = await getPublishedProjectDescriptions();
+  const projectDocs = projects.map((project) => projectDoc(resolveProjectDetail(project, descriptions.get(project.slug)).project));
+  return [profileDoc, ...experienceDocs, ...projectDocs];
 }

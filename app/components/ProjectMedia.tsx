@@ -8,15 +8,18 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import type { MediaItem } from '../content/projects';
+import type { EditProjectText } from './ProjectDetailView';
 import styles from './ProjectMedia.module.css';
 
 type Props = {
   media: MediaItem[];
+  videoLabel?: string;
+  editText?: EditProjectText;
   /** 첫 화면에 보이는 캐러셀이면 true. 첫 이미지를 우선 로드한다. */
   priority?: boolean;
 };
 
-export default function ProjectMedia({ media, priority = false }: Props) {
+export default function ProjectMedia({ media, priority = false, videoLabel = '데모 영상 재생', editText }: Props) {
   const carouselRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   /**
@@ -66,6 +69,7 @@ export default function ProjectMedia({ media, priority = false }: Props) {
     return () => instance.destroy(true, true);
   }, []);
 
+  const VideoCard = editText ? 'div' : 'button';
   return (
     /*
       바깥 래퍼가 CSS 변수를 든다. .swiper에 직접 걸면 destroy(cleanStyles)가
@@ -119,15 +123,17 @@ export default function ProjectMedia({ media, priority = false }: Props) {
               ) : playing.includes(index) ? (
                 <video
                   src={item.src}
+                  aria-label={item.alt}
                   controls
                   autoPlay
                   playsInline
                   className="swiper-no-swiping h-full w-full object-contain"
                 />
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setPlaying((prev) => [...prev, index])}
+                <VideoCard
+                  type={editText ? undefined : 'button'}
+                  aria-label={editText ? undefined : item.alt ? videoLabel + ' (' + item.alt + ')' : videoLabel}
+                  onClick={editText ? undefined : () => setPlaying((prev) => [...prev, index])}
                   className="group flex h-full w-full flex-col items-center justify-center gap-3 bg-surface-2"
                 >
                   <span className="pixel-panel grid h-14 w-14 place-items-center bg-accent text-accent-ink transition-transform duration-300 group-hover:scale-105">
@@ -135,8 +141,13 @@ export default function ProjectMedia({ media, priority = false }: Props) {
                       <path d="M4.5 2.8v9.4l8-4.7z" />
                     </svg>
                   </span>
-                  <span className="text-sm text-muted">데모 영상 재생</span>
-                </button>
+                  <span className="text-sm text-muted">{editText ? editText('videoLabel', videoLabel) : videoLabel}</span>
+                </VideoCard>
+              )}
+              {editText && (
+                <div className="swiper-no-swiping absolute bottom-3 right-3 z-10 border border-border bg-bg px-2.5 py-1.5 text-xs">
+                  {editText(`mediaAlt:${index}`, (index + 1) + '번째 화면 대체 텍스트 편집')}
+                </div>
               )}
             </div>
           ))}

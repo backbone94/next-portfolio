@@ -9,6 +9,7 @@ import { NONE, ROUTES, starterAnswer } from '@/app/lib/ask/prepared';
 import { findProjects, routeQuestion, routeWithKeywords, type RouteDecision } from '@/app/lib/ask/router';
 import { recordAsk, type Usage } from '@/app/lib/ask/store';
 import type { AskAnswer, AskStreamEvent } from '@/app/lib/ask/types';
+import { getPublishedProjectDetail } from '@/app/lib/project-descriptions';
 import { isOwner, requestVisitor } from '@/app/lib/visit';
 
 /** 답이 정해지면 부른다. Vercel 로그에 한 줄 찍고 질문 기록(ask_log)에도 남긴다. usage는 Claude가 답했을 때만 온다. */
@@ -104,7 +105,10 @@ export async function POST(request: NextRequest) {
     record = (entry) => recordAsk({ ...entry, visitor });
   }
 
-  if (project) return answerInPanel(asked, project, ip, request.signal, record);
+  if (project) {
+    const detail = await getPublishedProjectDetail(project);
+    return answerInPanel(asked, detail.project, ip, request.signal, record);
+  }
 
   // 프로젝트 하나를 지목해 어려웠던 점·역할·결과를 짧게 물으면 미리 써 둔 답으로 바로 답한다. 둘 이상이면 비교라 Claude가 맡는다.
   const named = findProjects(asked);
