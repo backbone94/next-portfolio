@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import Swiper from 'swiper';
-import { Navigation, Pagination } from 'swiper/modules';
+import { A11y, Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
@@ -17,7 +17,8 @@ type Props = {
 };
 
 export default function ProjectMedia({ media, priority = false }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
   /**
    * 영상은 클릭해야 로드한다. poster가 없어 자동 로드 시 검은 사각형만 보이고,
    * 일부 파일은 75MB라 첫 프레임까지 파일 전체를 받아야 한다.
@@ -40,18 +41,24 @@ export default function ProjectMedia({ media, priority = false }: Props) {
   }, []);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
+    const carousel = carouselRef.current;
+    const controls = controlsRef.current;
+    if (!carousel) return;
 
     // 셀렉터 문자열 대신 엘리먼트를 넘겨 인스턴스를 이 컴포넌트에 가둔다.
-    const instance = new Swiper(el, {
-      modules: [Navigation, Pagination],
+    const instance = new Swiper(carousel, {
+      modules: [A11y, Navigation, Pagination],
+      a11y: {
+        prevSlideMessage: '이전 화면',
+        nextSlideMessage: '다음 화면',
+        paginationBulletMessage: '{{index}}번 화면으로 이동',
+      },
       navigation: {
-        nextEl: el.querySelector<HTMLElement>('.swiper-button-next'),
-        prevEl: el.querySelector<HTMLElement>('.swiper-button-prev'),
+        nextEl: controls?.querySelector<HTMLElement>('.swiper-button-next'),
+        prevEl: controls?.querySelector<HTMLElement>('.swiper-button-prev'),
       },
       pagination: {
-        el: el.querySelector<HTMLElement>('.swiper-pagination'),
+        el: controls?.querySelector<HTMLElement>('.swiper-pagination'),
         clickable: true,
       },
     });
@@ -75,7 +82,7 @@ export default function ProjectMedia({ media, priority = false }: Props) {
       }
     >
       <div
-        ref={containerRef}
+        ref={carouselRef}
         className="pixel-panel swiper relative aspect-video w-full overflow-hidden bg-surface-2"
       >
         <div className="swiper-wrapper">
@@ -134,15 +141,15 @@ export default function ProjectMedia({ media, priority = false }: Props) {
             </div>
           ))}
         </div>
-
-        {media.length > 1 && (
-          <>
-            <button type="button" className={`swiper-button-prev ${styles.arrow}`} aria-label="이전 화면" />
-            <button type="button" className={`swiper-button-next ${styles.arrow}`} aria-label="다음 화면" />
-            <div className="swiper-pagination" />
-          </>
-        )}
       </div>
+
+      {media.length > 1 && (
+        <div ref={controlsRef} className={styles.controls} role="group" aria-label="화면 탐색">
+          <button type="button" className={`swiper-button-prev ${styles.arrow}`} aria-label="이전 화면" />
+          <div className={`swiper-pagination ${styles.pagination}`} />
+          <button type="button" className={`swiper-button-next ${styles.arrow}`} aria-label="다음 화면" />
+        </div>
+      )}
     </div>
   );
 }
