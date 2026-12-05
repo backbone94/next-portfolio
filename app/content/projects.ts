@@ -124,11 +124,6 @@ export const projects: Project[] = [
     media: [
       {
         type: 'image',
-        src: '/images/customer-website-security-review/first-results-2026-12-05.png',
-        alt: 'Claude 스킬 첫 적용 결과. 2026년 12월 5일 기준 고객사 웹사이트 3곳 점검 완료, 54개 항목 검토, 39건 운영 반영.',
-      },
-      {
-        type: 'image',
         src: '/images/customer-website-security-review/workflow.png',
         alt: 'Claude 스킬로 Gitleaks, npm audit, Semgrep을 실행하고 결과를 검토해 조치 사항을 운영에 반영하는 흐름',
       },
